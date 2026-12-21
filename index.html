@@ -511,6 +511,7 @@
   .fzUp{ flex:0 0 auto; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.18); color:#fff; font:700 12.5px inherit; font-family:inherit; padding:5px 10px; border-radius:999px; cursor:pointer; min-height:30px; }
   .filterTop{ position:static; background:transparent; }
   .filterTop input[type=text]{ min-width:0; }
+  a.progress-badge{ text-decoration:none; cursor:pointer; }
 
 </style>
 </head>
@@ -979,17 +980,16 @@ function renderList(rows){
       <div class="card-meta">${escapeHtml(r.dept||'')} ${escapeHtml(r.div||'')} · ${escapeHtml(r.proj_code||'')} · ${escapeHtml(areaText(r))}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <span class="deed-badge">📜 โฉนดเลขที่ ${r.deed_no ?? '-'}</span>${r.deed_no ? `<button class="mini-copy" data-action="copy-deed" data-deed="${r.deed_no}">คัดลอก</button>` : ''}
-        <span class="progress-badge ${pClass}">📋 ความเห็น ${oCount}/3</span>
+        <a href="#" class="progress-badge ${pClass}" data-action="detail" data-no="${r.no}">📋 ความเห็น ${oCount}/3 ›</a>
         ${aLabel ? `<span class="approx-badge">${aLabel}</span>` : ''}
       </div>
       <div class="card-addr">${escapeHtml(r.address || r.usage_type || '')}</div>
       <div class="card-links">
         ${ (r.lat && r.lng) ? (r.approx ? `<span class="no-geo-tag">📍 พิกัดโดยประมาณ</span>` : `<span class="no-geo-tag">📍 พิกัดแม่นยำ</span>`) : `<span class="no-geo-tag">⚠️ ไม่มีพิกัดเลย</span>`}
-        ${link ? `<a class="link-aerial" href="${link}" target="_blank" data-action="stop">✈️ มุมมองทางอากาศ</a>` : ''}
+        ${link ? `<a class="link-aerial" href="${link}" target="_blank" data-action="stop">🗺️ Map</a>` : ''}
         ${svLink ? `<a class="link-streetview" href="${svLink}" target="_blank" data-action="stop">🚶 Street View</a>` : ''}
-        <a class="link-landsmaps" href="https://landsmaps.dol.go.th/" target="_blank" data-action="stop">🔍 ตรวจสอบใน LandsMaps${lmHint ? ' ('+escapeHtml(lmHint)+')' : ''}</a>
-        ${geLink ? `<a class="link-earth" href="${geLink}" target="_blank" data-action="stop">🌍 ตรวจสอบใน Google Earth</a>` : ''}
-        <a class="link-detail" href="#" data-action="detail" data-no="${r.no}">📋 ดูลำดับความเห็น</a>
+        <a class="link-landsmaps" href="https://landsmaps.dol.go.th/" target="_blank" data-action="stop">🔍 LandsMaps${lmHint ? ' ('+escapeHtml(lmHint)+')' : ''}</a>
+        ${geLink ? `<a class="link-earth" href="${geLink}" target="_blank" data-action="stop">🌍 Google Earth</a>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -1221,7 +1221,7 @@ function openDetail(no){
     <p class="detail-meta">${escapeHtml(r.dept||'')} ${escapeHtml(r.div||'')} · ${escapeHtml(r.proj_code||'')} · เกรด ${letter||'-'} · ${escapeHtml(areaText(r))}</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
       <span class="deed-badge">📜 โฉนดเลขที่ ${r.deed_no ?? '-'}</span>${r.deed_no ? `<button class="mini-copy" onclick="copyText('${r.deed_no}', this)">คัดลอก</button>` : ''}
-      <span class="progress-badge ${pClass}">📋 ผ่านความเห็น ${oCount}/3</span>
+      <span class="progress-badge ${pClass}">📋 ความเห็น ${oCount}/3</span>
       ${aLabel ? `<span class="approx-badge">${aLabel}</span>` : ''}
     </div>
     ${ (r.lat && r.lng) ? `
@@ -1230,10 +1230,10 @@ function openDetail(no){
       <button class="coord-copy" onclick="copyCoord(${r.lat}, ${r.lng}, this)">คัดลอก</button>
     </div>` : ''}
     <div class="detail-actions">
-      ${link ? `<a href="${link}" target="_blank">✈️ เปิดมุมมองทางอากาศ</a>` : ''}
-      ${svLink ? `<a class="sv" href="${svLink}" target="_blank">🚶 เปิด Street View</a>` : ''}
-      <a class="landsmaps-link" href="https://landsmaps.dol.go.th/" target="_blank">🔍 ตรวจสอบใน LandsMaps${lmHint ? ' ('+escapeHtml(lmHint)+')' : ''}</a>
-      ${geLink ? `<a class="earth" href="${geLink}" target="_blank">🌍 ตรวจสอบใน Google Earth</a>` : ''}
+      ${link ? `<a href="${link}" target="_blank">🗺️ Map</a>` : ''}
+      ${svLink ? `<a class="sv" href="${svLink}" target="_blank">🚶 Street View</a>` : ''}
+      <a class="landsmaps-link" href="https://landsmaps.dol.go.th/" target="_blank">🔍 LandsMaps${lmHint ? ' ('+escapeHtml(lmHint)+')' : ''}</a>
+      ${geLink ? `<a class="earth" href="${geLink}" target="_blank">🌍 Google Earth</a>` : ''}
       <a href="#" class="pdf-export-link" data-action="stop" onclick="exportDetailPdf(${r.no}); return false;">📄 Export PDF</a>
     </div>
     <details class="rules-ref">
@@ -1752,7 +1752,7 @@ function renderLisResultsList(matches){
       <div class="card-links">
         ${hasCoord ? `<span class="no-geo-tag">📍 ${r.lat.toFixed(6)}, ${r.lng.toFixed(6)}</span>` : `<span class="no-geo-tag">⚠️ ไม่มีพิกัดในฐานนี้</span>`}
         ${hasCoord ? `<button class="landsmaps-link" data-action="stop" onclick="copyCoord(${r.lat}, ${r.lng}, this)">📋 คัดลอกพิกัด</button>` : ''}
-        ${hasCoord ? `<a class="link-aerial" href="${lisAerialLink(r.lat, r.lng)}" target="_blank" data-action="stop">✈️ มุมมองทางอากาศ</a>` : ''}
+        ${hasCoord ? `<a class="link-aerial" href="${lisAerialLink(r.lat, r.lng)}" target="_blank" data-action="stop">🗺️ Map</a>` : ''}
         ${hasCoord ? `<a class="link-earth" href="${lisEarthLink(r.lat, r.lng)}" target="_blank" data-action="stop">🌍 Google Earth</a>` : ''}
         <a class="link-landsmaps" href="https://landsmaps.dol.go.th/" target="_blank" data-action="stop">🔍 LandsMaps${escapeHtml(lisLandsMapsHint(r))}</a>
       </div>
