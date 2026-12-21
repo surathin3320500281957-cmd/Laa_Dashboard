@@ -438,6 +438,43 @@
 .csay select{max-width:150px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
 .csay-n{font-size:12px;color:var(--t4);flex:1 0 100%;}
 
+  #drillView{ flex:1; display:none; flex-direction:column; min-height:0; overflow:hidden; background:var(--bg); }
+  .dr-wrap{ flex:1; overflow-y:auto; padding:12px 16px 90px; max-width:1100px; width:100%; margin:0 auto; }
+  .dr-bc{ display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; white-space:nowrap; -webkit-overflow-scrolling:touch; }
+  .dr-bc button{ border:1px solid var(--border); background:#fff; color:var(--muted); font:700 13px inherit; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; min-height:34px; flex:0 0 auto; }
+  .dr-bc button.cur{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .dr-sum{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:14px; line-height:1.5; }
+  .dr-sum b{ font-weight:800; }
+  .dr-sum .dr-k{ display:inline-block; margin-right:12px; color:var(--muted); font-size:13px; }
+  .dr-sum .dr-k b{ color:var(--text); font-size:15px; }
+  .dr-search{ width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font:16px inherit; font-family:inherit; margin-bottom:10px; background:#fff; }
+  .dr-lg{ display:flex; gap:10px; font-size:12px; color:var(--muted); margin:0 0 8px; flex-wrap:wrap; }
+  .dr-lg i{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .dr-sw{ display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+  .dr-sw button{ border:1px solid var(--border); background:#fff; color:var(--text); font:700 13px inherit; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; min-height:36px; white-space:nowrap; flex:0 0 auto; }
+  .dr-sw button.on{ background:#1a2138; border-color:#1a2138; color:#fff; }
+  .dr-fld{ font-size:12px; color:var(--muted); margin:0 0 8px; }
+  .dr-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  @media (min-width:700px){ .dr-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (min-width:1000px){ .dr-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .dr-card{ border:1px solid var(--border); border-radius:14px; padding:12px; background:#fff; text-align:left; cursor:pointer; font-family:inherit; color:var(--text); min-height:84px; box-shadow:var(--shadow-sm); }
+  .dr-card:active{ transform:scale(.99); }
+  .dr-card.dim{ background:var(--panel2); }
+  .dr-card .t{ display:block; font-size:15px; font-weight:800; line-height:1.35; margin-bottom:2px; word-break:break-word; }
+  .dr-card .n{ display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .dr-bar{ display:flex; height:7px; border-radius:4px; overflow:hidden; background:var(--panel2); }
+  .dr-bar span{ display:block; height:100%; }
+  .dr-act{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
+  .dr-act button{ border:1px solid var(--border); background:#fff; color:var(--accentDark); font:700 14px inherit; font-family:inherit; padding:10px 14px; border-radius:12px; cursor:pointer; min-height:42px; }
+  .dr-act button.p{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .dr-row{ display:block; width:100%; text-align:left; border:1px solid var(--border); border-radius:12px; background:#fff; padding:10px 12px; margin-bottom:8px; cursor:pointer; font-family:inherit; color:var(--text); }
+  .dr-row .a{ display:block; font-size:15px; font-weight:800; }
+  .dr-row .b{ display:block; font-size:13px; color:var(--muted); margin:2px 0 6px; }
+  .dr-tag{ display:inline-block; font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--panel2); border:1px solid var(--border); margin:0 5px 3px 0; color:var(--text); }
+  .dr-note{ font-size:12px; color:var(--muted); margin:8px 0 0; }
+  .dr-empty{ padding:24px; text-align:center; color:var(--muted); }
+  @media (max-width:800px){ header{ padding:10px 14px; } header h1{ font-size:17px; } header .sub{ display:none; } .tabBar{ padding:8px 12px; overflow-x:auto; } .tabBtn{ white-space:nowrap; flex:0 0 auto; } }
+
 </style>
 </head>
 <body>
@@ -452,7 +489,10 @@
 <div class="tabBar">
   <button class="tabBtn active" id="tabBtnDashboard" onclick="switchTab('dashboard')">📊 ที่ดิน 5 ไร่</button>
   <button class="tabBtn" id="tabBtnLis" onclick="switchTab('lis')">🔎 ที่ดิน LIS</button>
+  <button class="tabBtn" id="tabBtnDrill" onclick="switchTab('drill')">🧭 มุมมองเจาะ</button>
 </div>
+
+<div id="drillView"><div class="dr-wrap" id="drWrap"></div></div>
 
 <div id="dashboardView">
 <div class="filterPanel">
@@ -1446,11 +1486,14 @@ function lisLandsMapsHint(r){
 }
 
 function switchTab(name){
-  const isDash = name === 'dashboard';
+  const isDash = name === 'dashboard', isDrill = name === 'drill';
   document.getElementById('dashboardView').style.display = isDash ? '' : 'none';
-  document.getElementById('lisView').style.display = isDash ? 'none' : '';
+  document.getElementById('lisView').style.display = (isDash || isDrill) ? 'none' : '';
+  document.getElementById('drillView').style.display = isDrill ? 'flex' : 'none';
   document.getElementById('tabBtnDashboard').classList.toggle('active', isDash);
-  document.getElementById('tabBtnLis').classList.toggle('active', !isDash);
+  document.getElementById('tabBtnLis').classList.toggle('active', !isDash && !isDrill);
+  document.getElementById('tabBtnDrill').classList.toggle('active', isDrill);
+  if (isDrill){ drRender(); return; }
   if (isDash){
     return;
   }
@@ -1830,6 +1873,8 @@ fetch('data.json')
   .then(data => {
     DATA = data;
     initMainData();
+    try{const pq=new URLSearchParams(location.search).get('plot');if(pq&&/^\d+$/.test(pq))setTimeout(()=>openDetail(+pq),300);}catch(e){}
+    try{drInit();}catch(e){console.error(e);}
   })
   .catch(err => {
     document.getElementById('list').innerHTML =
@@ -1974,6 +2019,8 @@ function _plotRow(r){
     changwat:r.loc_changwat||'',grade:gradeLetter(r.grade)||_NOGRADE,usage_status:r.usage_status||'',status:r.status||'',area:_areaText(r),
     stage:_STAGE_LABEL[r.stage]||'',geo:_GEO_LABEL[_geoQ(r)],coords:(r.lat&&r.lng)?(+r.lat).toFixed(6)+', '+(+r.lng).toFixed(6):'ไม่มีพิกัด',usage_groups:r._ug.map(k=>_UG_LABEL[k])};
 }
+function _pushExp(o){if(!chatPendingExp.some(x=>x.kind===o.kind&&x.no===o.no&&!x.nos))chatPendingExp.push(o);}
+function _plotLink(no){try{return location.origin+location.pathname+'?plot='+no;}catch(e){return '';}}
 function toolFindPlots(a){
   const e=_cCheck(a.filters);if(e)return {error:e};
   let rows=_cFilter(a.filters);
@@ -1986,6 +2033,12 @@ function toolFindPlots(a){
   const lim=Math.max(1,Math.min(10,parseInt(a.limit,10)||10));
   const out={query:q,filters:_filterText(a.filters),total:rows.length,plots:rows.slice(0,lim).map(_plotRow)};
   if(rows.length>lim)out.note='แสดง '+lim+' แปลงจากทั้งหมด '+rows.length+' แปลง';
+  if(rows.length>=1&&rows.length<=3){
+    rows.forEach(r=>{const lb=(r.proj_name||'แปลง')+' โฉนด '+_s(r.deed_no);
+      if(mapLink(r))_pushExp({kind:'map',no:r.no,label:lb});
+      _pushExp({kind:'plot',no:r.no,label:lb});_pushExp({kind:'link',no:r.no,label:lb});});
+    out.buttons='ระบบแสดงปุ่ม เปิดแผนที่ / PDF รายแปลง / ลิงก์เปิดในหน้า Dashboard ใต้คำตอบให้อัตโนมัติแล้ว ไม่ต้องเรียก export_pdf ซ้ำ ให้สรุปรายละเอียดแปลงและบอกว่ามีปุ่มด้านล่าง';
+  }else if(rows.length>3)out.buttons='พบหลายแปลง ให้ผู้ใช้เลือกแปลงก่อน (บอกเลขโฉนด/จังหวัด/เนื้อที่) แล้วค้นใหม่ให้เหลือแปลงเดียว จึงจะมีปุ่ม';
   if(q&&/^\d+$/.test(q)){const prov={};rows.forEach(r=>prov[r.loc_changwat||'?']=1);if(Object.keys(prov).length>1)out.warning='เลขโฉนดนี้ตรงกับหลายจังหวัด ต้องถามผู้ใช้ว่าจังหวัดไหน (ห้ามเดา)';}
   return out;
 }
@@ -2010,7 +2063,7 @@ function toolExportPdf(a){
     const rs=ids.map(id=>DATA.find(r=>r.no===id)).filter(Boolean);
     if(rs.length!==ids.length)return {error:'ไม่พบ id บางรายการ ใช้ id จากผลของ find_plots เท่านั้น'};
     if(kind==='map'&&rs.some(r=>!mapLink(r)))return {error:'บางแปลงไม่มีพิกัด/ลิงก์แผนที่ จึงทำปุ่มแผนที่ไม่ได้'};
-    rs.forEach(r=>chatPendingExp.push({kind:kind,no:r.no,label:(r.proj_name||'แปลง')+' โฉนด '+_s(r.deed_no)}));
+    rs.forEach(r=>_pushExp({kind:kind,no:r.no,label:(r.proj_name||'แปลง')+' โฉนด '+_s(r.deed_no)}));
     return {ok:true,kind:kind,n:rs.length,plots:rs.map(r=>({id:r.no,proj_name:r.proj_name,deed_no:_s(r.deed_no)})),note:'ปุ่ม PDF จะอยู่ใต้คำตอบ ไฟล์สร้างในเครื่องผู้ใช้'};
   }
   const e=_cCheck(a.filters);if(e)return {error:e};
@@ -2040,7 +2093,13 @@ function chatExpButtons(items){
   const wrap=document.createElement('div');wrap.className='cexp';wrap.style.marginTop='8px';
   const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='cexp-b'+(cls?' '+cls:'');b.textContent=txt;b.addEventListener('click',fn);wrap.appendChild(b);};
   items.forEach(it=>{
-    if(it.kind==='map'){
+    if(it.kind==='link'){
+      const t=document.createElement('div');t.className='cexp-t';t.textContent='ลิงก์แปลงใน Dashboard: '+it.label;wrap.appendChild(t);
+      mk('🔗 เปิดในหน้า Dashboard','',()=>window.open(_plotLink(it.no),'_blank','noopener'));
+      mk('📋 คัดลอกลิงก์','',function(){const u=_plotLink(it.no),b=this;
+        const ok=()=>{b.textContent='✓ คัดลอกแล้ว';setTimeout(()=>b.textContent='📋 คัดลอกลิงก์',1800);};
+        try{navigator.clipboard.writeText(u).then(ok,()=>window.prompt('คัดลอกลิงก์',u));}catch(e){window.prompt('คัดลอกลิงก์',u);}});
+    }else if(it.kind==='map'){
       const t=document.createElement('div');t.className='cexp-t';t.textContent='แผนที่: '+it.label;wrap.appendChild(t);
       mk('📍 เปิดแผนที่','',()=>{const r=DATA.find(d=>d.no===it.no),u=r&&mapLink(r);if(u)window.open(u,'_blank','noopener');});
     }else if(it.kind==='plot'){
@@ -2238,6 +2297,174 @@ function chatBig(){const p=document.getElementById('chatPanel');p.classList.togg
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend(inp.value);}});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',chatLayout);window.visualViewport.addEventListener('scroll',chatLayout);}
 })();
+</script>
+<script>
+/* ===== มุมมองเจาะ (drill-down): ฝ่าย › กอง › สาขา › กลุ่ม › รายแปลง =====
+   อ่านอย่างเดียวจาก DATA ไม่แตะตัวกรองเดิม (ปุ่ม "เปิดในตารางและแผนที่เดิม" เป็นผู้ตั้งค่า state ให้เอง) */
+const DR={dept:null,div:null,branch:null,view:0,grp:null,all:false,limit:40,q:''};
+const DR_GC={A:'#17b978',B:'#f7b500',C:'#ff8a3d',D:'#f0453f','-':'#98a2ba'};
+const DR_VIEWS=[
+  {name:'การพิจารณาใช้ประโยชน์',field:'usage_status',fn:r=>[r.usage_status||'ไม่ระบุ']},
+  {name:'สถานะดำเนินการ',field:'status',fn:r=>[r.status||'ไม่ระบุ'],dim:['อื่น ๆ','ไม่ระบุ']},
+  {name:'ประเภทขนาดพื้นที่ ตาม จป.',field:'area_type',fn:r=>[r.area_type||'ไม่ระบุ'],dim:['ไม่ระบุ']},
+  {name:'เกรด',field:'grade',fn:r=>[gradeLetter(r.grade)?'เกรด '+gradeLetter(r.grade):'ไม่มีเกรด'],order:['เกรด A','เกรด B','เกรด C','เกรด D','ไม่มีเกรด']},
+  {name:'ขั้นตอนความเห็น',field:'stage',fn:r=>[(stageDefs.find(s=>s.key===r.stage)||{}).label||'ไม่ระบุ'],order:stageDefs.map(s=>s.label)},
+  {name:'กลุ่มคำ',field:'usage_type (จัดจากคำสำคัญ)',fn:r=>r._ug.map(k=>_UG_LABEL[k]),dim:['อื่น ๆ (ไม่เข้ากลุ่มคำ)','ไม่ระบุ (ช่องว่าง)'],note:'กลุ่มคำจัดจากคำสำคัญในช่อง ลักษณะ/การใช้งาน แปลงหนึ่งอยู่ได้หลายกลุ่ม ผลรวมจึงอาจเกินจำนวนแปลง'}
+];
+const drE=s=>escapeHtml(s==null?'':String(s));
+const drFmt=n=>(Math.round(n*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
+function drScope(){return DATA.filter(r=>(!DR.dept||r.dept===DR.dept)&&(!DR.div||r.div===DR.div)&&(!DR.branch||r.branch===DR.branch));}
+function drStats(rows){
+  const g={A:0,B:0,C:0,D:0,'-':0};let wa=0;
+  rows.forEach(r=>{g[gradeLetter(r.grade)||'-']++;wa+=r._wa;});
+  return {n:rows.length,rai:wa/400,g};
+}
+function drBar(g,n){
+  if(!n)return '<div class="dr-bar"></div>';
+  return '<div class="dr-bar">'+['A','B','C','D','-'].filter(k=>g[k]).map(k=>'<span style="width:'+(g[k]/n*100)+'%;background:'+DR_GC[k]+'"></span>').join('')+'</div>';
+}
+function drLevel(){return !DR.dept?0:!DR.div?1:!DR.branch?2:3;}
+function drGo(path){
+  DR.dept=path[0]||null;DR.div=path[1]||null;DR.branch=path[2]||null;DR.grp=null;DR.all=false;DR.limit=40;DR.q='';
+  drRender();const w=document.getElementById('drWrap');if(w)w.scrollTop=0;
+}
+function drCrumbs(){
+  const deep=DR.grp!==null||DR.all;
+  const items=[['ภาพรวม',[]]];
+  if(DR.dept)items.push([DR.dept,[DR.dept]]);
+  if(DR.div)items.push([DR.div,[DR.dept,DR.div]]);
+  if(DR.branch)items.push([DR.branch.replace(/^สคล\.|^สคจ\./,''),[DR.dept,DR.div,DR.branch]]);
+  const out=items.map((it,i)=>({t:(i?'› ':'')+it[0],path:it[1],cur:!deep&&i===items.length-1}));
+  if(DR.grp!==null)out.push({t:'› '+DR.grp,cur:true});
+  else if(DR.all)out.push({t:'› รายแปลง',cur:true});
+  return out;
+}
+function drSumHtml(st){
+  const sc=DR.branch||DR.div||DR.dept||'ทุกฝ่าย';
+  const lbl=DR.branch?'':DR.div?'กอง ':DR.dept?'ฝ่าย ':'';
+  const aw=(st.g.A+st.g.B+st.g.C+st.g.D);
+  return '<b>'+drE(lbl+sc)+'</b><br><span class="dr-k"><b>'+st.n.toLocaleString('th-TH')+'</b> แปลง</span><span class="dr-k"><b>'+drFmt(st.rai)+'</b> ไร่</span><span class="dr-k">เกรด A <b>'+st.g.A+'</b></span><span class="dr-k">ยังไม่มีเกรด <b>'+st.g['-']+'</b></span>';
+}
+function drCards(map,key,onClick,dimList,order){
+  const arr=Object.keys(map).map(k=>({k:k,n:map[k].n,wa:map[k].wa,g:map[k].g}));
+  arr.sort((a,b)=>{
+    const da=dimList&&dimList.indexOf(a.k)>=0,db=dimList&&dimList.indexOf(b.k)>=0;
+    if(da!==db)return da?1:-1;
+    if(order){const ia=order.indexOf(a.k),ib=order.indexOf(b.k);if(ia!==ib)return (ia<0?99:ia)-(ib<0?99:ib);}
+    return b.n-a.n;
+  });
+  const grid=document.createElement('div');grid.className='dr-grid';
+  arr.forEach(o=>{
+    const c=document.createElement('button');c.type='button';c.className='dr-card'+(dimList&&dimList.indexOf(o.k)>=0?' dim':'');
+    c.innerHTML='<span class="t">'+drE(o.k)+'</span><span class="n">'+o.n.toLocaleString('th-TH')+' แปลง · '+drFmt(o.wa/400)+' ไร่</span>'+drBar(o.g,o.n);
+    c.addEventListener('click',()=>onClick(o.k));grid.appendChild(c);
+  });
+  return grid;
+}
+function drGroup(rows,fn){
+  const m={};
+  rows.forEach(r=>{const ks=fn(r);ks.forEach(k=>{const o=m[k]||(m[k]={n:0,wa:0,g:{A:0,B:0,C:0,D:0,'-':0}});o.n++;o.wa+=r._wa;o.g[gradeLetter(r.grade)||'-']++;});});
+  return m;
+}
+function drPlots(rows,body){
+  if(!rows.length){body.insertAdjacentHTML('beforeend','<div class="dr-empty">ไม่มีแปลงในกลุ่มนี้</div>');return;}
+  rows.slice(0,DR.limit).forEach(r=>{
+    const l=gradeLetter(r.grade);
+    const b=document.createElement('button');b.type='button';b.className='dr-row';
+    b.innerHTML='<span class="a">'+drE(r.proj_name||'(ไม่มีชื่อโครงการ)')+'</span><span class="b">โฉนด '+drE(r.deed_no)+(r.loc_changwat?' · '+drE(r.loc_changwat):'')+' · '+drE(areaText(r))+'</span>'+
+     '<span class="dr-tag" style="background:'+(l?DR_GC[l]:'#eef0f5')+';color:'+(l?'#fff':'inherit')+'">'+(l?'เกรด '+l:'ไม่มีเกรด')+'</span>'+
+     (r.usage_status?'<span class="dr-tag">'+drE(r.usage_status)+'</span>':'')+
+     ((r.lat&&r.lng)?(r.approx?'<span class="dr-tag">พิกัดโดยประมาณ</span>':''):'<span class="dr-tag">ไม่มีพิกัด</span>');
+    b.addEventListener('click',()=>openDetail(r.no));body.appendChild(b);
+  });
+  if(rows.length>DR.limit){
+    const m=document.createElement('div');m.className='dr-act';
+    m.innerHTML='<button type="button">แสดงเพิ่ม (เหลือ '+(rows.length-DR.limit).toLocaleString('th-TH')+' แปลง)</button>';
+    m.firstChild.addEventListener('click',()=>{DR.limit+=60;drRender();});body.appendChild(m);
+  }
+}
+function drOpenInMain(rows){
+  const v=DR_VIEWS[DR.view];
+  state.dept.clear();state.grade.clear();state.usage.clear();state.status.clear();state.area.clear();state.land.clear();state.stage.clear();state.geoType.clear();
+  state.div=null;state.branch=null;state.q='';document.getElementById('searchBox').value='';
+  if(DR.dept)state.dept.add(DR.dept);if(DR.div)state.div=DR.div;if(DR.branch)state.branch=DR.branch;
+  if(DR.grp!==null){
+    if(v.field==='usage_status')state.usage.add(DR.grp);
+    else if(v.field==='status')state.status.add(DR.grp);
+    else if(v.field==='area_type')state.area.add(DR.grp);
+    else if(v.field==='grade'&&/^เกรด [A-D]$/.test(DR.grp))state.grade.add(DR.grp.slice(-1));
+    else if(v.field==='stage'){const s=stageDefs.find(x=>x.label===DR.grp);if(s)state.stage.add(s.key);}
+  }
+  applyFilters();switchTab('dashboard');
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),150);
+}
+function drRender(){
+  const root=document.getElementById('drWrap');if(!root)return;
+  if(!DATA||!DATA.length){root.innerHTML='<div class="dr-empty">กำลังโหลดข้อมูล...</div>';return;}
+  _prep();
+  root.innerHTML='';
+  const bc=document.createElement('div');bc.className='dr-bc';
+  drCrumbs().forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.t;if(c.cur)b.className='cur';else b.addEventListener('click',()=>drGo(c.path));bc.appendChild(b);});
+  root.appendChild(bc);
+  const rows=drScope(),st=drStats(rows),lv=drLevel();
+  const sum=document.createElement('div');sum.className='dr-sum';sum.innerHTML=drSumHtml(st);root.appendChild(sum);
+  const body=document.createElement('div');root.appendChild(body);
+  const lg=()=>{const d=document.createElement('div');d.className='dr-lg';d.innerHTML=['A','B','C','D'].map(k=>'<span><i style="background:'+DR_GC[k]+'"></i>'+k+'</span>').join('')+'<span><i style="background:'+DR_GC['-']+'"></i>ไม่มีเกรด</span>';return d;};
+  if(DR.all||DR.grp!==null){
+    let pr=rows;
+    if(DR.grp!==null){const v=DR_VIEWS[DR.view];pr=rows.filter(r=>v.fn(r).indexOf(DR.grp)>=0);
+      const h=document.createElement('p');h.className='dr-fld';h.textContent='กลุ่ม "'+DR.grp+'" · '+pr.length.toLocaleString('th-TH')+' แปลง';body.appendChild(h);}
+    else{const h=document.createElement('p');h.className='dr-fld';h.textContent='รายแปลงทั้งหมดในขอบเขตนี้ · '+pr.length.toLocaleString('th-TH')+' แปลง';body.appendChild(h);}
+    if(pr.length>500){const h=document.createElement('p');h.className='dr-note';h.textContent='มีแปลงมาก แนะนำเจาะลงกอง/สาขา/กลุ่มก่อน';body.appendChild(h);}
+    drPlots(pr,body);
+    const act=document.createElement('div');act.className='dr-act';
+    act.innerHTML='<button type="button" class="p">เปิดในตารางและแผนที่เดิม</button>';
+    act.firstChild.addEventListener('click',()=>drOpenInMain(pr));body.appendChild(act);
+    return;
+  }
+  if(lv<3){
+    const inp=document.createElement('input');inp.type='search';inp.className='dr-search';inp.placeholder='ค้นหาชื่อสาขา เช่น ฉลองกรุง';inp.value=DR.q;inp.setAttribute('aria-label','ค้นหาสาขา');
+    body.appendChild(inp);
+    const holder=document.createElement('div');body.appendChild(holder);
+    const fill=()=>{
+      holder.innerHTML='';
+      const q=DR.q.trim();
+      if(q){
+        const m={};const info={};
+        rows.forEach(r=>{if(r.branch&&r.branch.indexOf(q)>=0){const o=m[r.branch]||(m[r.branch]={n:0,wa:0,g:{A:0,B:0,C:0,D:0,'-':0}});o.n++;o.wa+=r._wa;o.g[gradeLetter(r.grade)||'-']++;info[r.branch]=[r.dept,r.div];}});
+        if(!Object.keys(m).length){holder.innerHTML='<div class="dr-empty">ไม่พบสาขาที่มีคำว่า "'+drE(q)+'"</div>';return;}
+        holder.appendChild(lg());
+        const g=drCards(m,'b',k=>drGo([info[k][0],info[k][1],k]));holder.appendChild(g);
+        g.querySelectorAll('.dr-card').forEach(c=>{const k=c.querySelector('.t').textContent;const s=document.createElement('span');s.className='n';s.textContent='ฝ่าย '+info[k][0]+' · กอง '+info[k][1];c.insertBefore(s,c.querySelector('.dr-bar'));});
+        return;
+      }
+      const field=lv===0?'dept':lv===1?'div':'branch';
+      holder.appendChild(lg());
+      holder.appendChild(drCards(drGroup(rows,r=>[r[field]||'ไม่ระบุ']),field,k=>{
+        if(lv===0)drGo([k]);else if(lv===1)drGo([DR.dept,k]);else drGo([DR.dept,DR.div,k]);}));
+    };
+    inp.addEventListener('input',()=>{DR.q=inp.value;fill();});
+    fill();
+  }else{
+    body.appendChild(lg());
+    const sw=document.createElement('div');sw.className='dr-sw';
+    DR_VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v.name;if(i===DR.view)b.className='on';b.addEventListener('click',()=>{DR.view=i;drRender();});sw.appendChild(b);});
+    body.appendChild(sw);
+    const v=DR_VIEWS[DR.view];
+    const f=document.createElement('p');f.className='dr-fld';f.textContent='แบ่งตามฟิลด์: '+v.field;body.appendChild(f);
+    body.appendChild(drCards(drGroup(rows,v.fn),v.field,k=>{DR.grp=k;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;},v.dim,v.order));
+    if(v.note){const n=document.createElement('p');n.className='dr-note';n.textContent=v.note;body.appendChild(n);}
+  }
+  const act=document.createElement('div');act.className='dr-act';
+  act.innerHTML='<button type="button" class="p">ดูรายแปลงทั้งหมด ('+st.n.toLocaleString('th-TH')+')</button><button type="button">เปิดในตารางและแผนที่เดิม</button>';
+  act.children[0].addEventListener('click',()=>{DR.all=true;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;});
+  act.children[1].addEventListener('click',()=>drOpenInMain(rows));
+  body.appendChild(act);
+}
+function drInit(){
+  drRender();
+  try{if(window.matchMedia('(max-width:800px)').matches&&!new URLSearchParams(location.search).get('plot'))switchTab('drill');}catch(e){}
+}
 </script>
 </body>
 </html>
