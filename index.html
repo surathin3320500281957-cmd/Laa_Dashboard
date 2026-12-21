@@ -438,7 +438,7 @@
 .csay select{max-width:150px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
 .csay-n{font-size:12px;color:var(--t4);flex:1 0 100%;}
 
-  #drillView{ flex:1; display:none; flex-direction:column; min-height:0; overflow:hidden; background:var(--bg); }
+  #drillView{ flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; background:var(--bg); }
   .dr-wrap{ flex:1; overflow-y:auto; padding:12px 16px 90px; max-width:1100px; width:100%; margin:0 auto; }
   .dr-bc{ display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; white-space:nowrap; -webkit-overflow-scrolling:touch; }
   .dr-bc button{ border:1px solid var(--border); background:#fff; color:var(--muted); font:700 13px inherit; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; min-height:34px; flex:0 0 auto; }
@@ -487,14 +487,14 @@
 </header>
 
 <div class="tabBar">
-  <button class="tabBtn active" id="tabBtnDashboard" onclick="switchTab('dashboard')">📊 ที่ดิน 5 ไร่</button>
+  <button class="tabBtn active" id="tabBtnDrill" onclick="switchTab('drill')">🔍 ค้นหารายแปลง</button>
+  <button class="tabBtn" id="tabBtnDashboard" onclick="switchTab('dashboard')">📊 ที่ดิน 5 ไร่</button>
   <button class="tabBtn" id="tabBtnLis" onclick="switchTab('lis')">🔎 ที่ดิน LIS</button>
-  <button class="tabBtn" id="tabBtnDrill" onclick="switchTab('drill')">🧭 มุมมองเจาะ</button>
 </div>
 
-<div id="drillView"><div class="dr-wrap" id="drWrap"></div></div>
+<div id="drillView"><div class="dr-wrap" id="drWrap"><div class="dr-empty">กำลังโหลดข้อมูล...</div></div></div>
 
-<div id="dashboardView">
+<div id="dashboardView" style="display:none;">
 <div class="filterPanel">
   <div class="kpi" id="kpiBar"></div>
   <div class="filterTop">
@@ -2299,7 +2299,7 @@ function chatBig(){const p=document.getElementById('chatPanel');p.classList.togg
 })();
 </script>
 <script>
-/* ===== มุมมองเจาะ (drill-down): ฝ่าย › กอง › สาขา › กลุ่ม › รายแปลง =====
+/* ===== ค้นหารายแปลง + เจาะลง (drill-down): ฝ่าย › กอง › สาขา › กลุ่ม › รายแปลง =====
    อ่านอย่างเดียวจาก DATA ไม่แตะตัวกรองเดิม (ปุ่ม "เปิดในตารางและแผนที่เดิม" เป็นผู้ตั้งค่า state ให้เอง) */
 const DR={dept:null,div:null,branch:null,view:0,grp:null,all:false,limit:40,q:''};
 const DR_GC={A:'#17b978',B:'#f7b500',C:'#ff8a3d',D:'#f0453f','-':'#98a2ba'};
@@ -2380,13 +2380,13 @@ function drPlots(rows,body){
   if(rows.length>DR.limit){
     const m=document.createElement('div');m.className='dr-act';
     m.innerHTML='<button type="button">แสดงเพิ่ม (เหลือ '+(rows.length-DR.limit).toLocaleString('th-TH')+' แปลง)</button>';
-    m.firstChild.addEventListener('click',()=>{DR.limit+=60;drRender();});body.appendChild(m);
+    m.firstChild.addEventListener('click',()=>{DR.limit+=60;drBody();});body.appendChild(m);
   }
 }
 function drOpenInMain(rows){
   const v=DR_VIEWS[DR.view];
   state.dept.clear();state.grade.clear();state.usage.clear();state.status.clear();state.area.clear();state.land.clear();state.stage.clear();state.geoType.clear();
-  state.div=null;state.branch=null;state.q='';document.getElementById('searchBox').value='';
+  state.div=null;state.branch=null;state.q='';document.getElementById('searchBox').value=(DR.q||'').trim();
   if(DR.dept)state.dept.add(DR.dept);if(DR.div)state.div=DR.div;if(DR.branch)state.branch=DR.branch;
   if(DR.grp!==null){
     if(v.field==='usage_status')state.usage.add(DR.grp);
@@ -2398,6 +2398,57 @@ function drOpenInMain(rows){
   applyFilters();switchTab('dashboard');
   setTimeout(()=>window.dispatchEvent(new Event('resize')),150);
 }
+function drLg(){const d=document.createElement('div');d.className='dr-lg';d.innerHTML=['A','B','C','D'].map(k=>'<span><i style="background:'+DR_GC[k]+'"></i>'+k+'</span>').join('')+'<span><i style="background:'+DR_GC['-']+'"></i>ไม่มีเกรด</span>';return d;}
+function drMatch(r,q){
+  const t=(String(r.proj_name||'')+' '+String(r.proj_code||'')+' '+String(r.deed_no==null?'':r.deed_no)+' '+String(r.branch||'')+' '+String(r.loc_changwat||'')).toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(w=>t.indexOf(w)>=0);
+}
+function drAct(btns){
+  const act=document.createElement('div');act.className='dr-act';
+  btns.forEach(x=>{const b=document.createElement('button');b.type='button';if(x[2])b.className='p';b.textContent=x[0];b.addEventListener('click',x[1]);act.appendChild(b);});
+  return act;
+}
+function drBody(root){
+  const body=document.getElementById('drBody');body.innerHTML='';
+  const rows=drScope(),st=drStats(rows),lv=drLevel(),deep=DR.all||DR.grp!==null;
+  const q=DR.q.trim().toLowerCase();
+  if(q&&!deep){
+    const pr=rows.filter(r=>drMatch(r,q));
+    const h=document.createElement('p');h.className='dr-fld';h.textContent='ผลค้นหา "'+DR.q.trim()+'" · '+pr.length.toLocaleString('th-TH')+' แปลง (ในขอบเขตที่เลือก)';body.appendChild(h);
+    if(!pr.length){body.insertAdjacentHTML('beforeend','<div class="dr-empty">ไม่พบแปลงที่ตรงคำค้น ลองพิมพ์ชื่อโครงการ เลขโฉนด หรือชื่อสาขา</div>');return;}
+    drPlots(pr,body);
+    body.appendChild(drAct([['เปิดในตารางและแผนที่เดิม',()=>drOpenInMain(pr),true]]));
+    return;
+  }
+  if(deep){
+    let pr=rows;
+    const h=document.createElement('p');h.className='dr-fld';
+    if(DR.grp!==null){const v=DR_VIEWS[DR.view];pr=rows.filter(r=>v.fn(r).indexOf(DR.grp)>=0);h.textContent='กลุ่ม "'+DR.grp+'" · '+pr.length.toLocaleString('th-TH')+' แปลง';}
+    else h.textContent='รายแปลงทั้งหมดในขอบเขตนี้ · '+pr.length.toLocaleString('th-TH')+' แปลง';
+    body.appendChild(h);
+    if(pr.length>500){const n=document.createElement('p');n.className='dr-note';n.textContent='มีแปลงมาก แนะนำพิมพ์ค้นหา หรือเจาะลงกอง/สาขา/กลุ่มก่อน';body.appendChild(n);}
+    drPlots(pr,body);
+    body.appendChild(drAct([['เปิดในตารางและแผนที่เดิม',()=>drOpenInMain(pr),true]]));
+    return;
+  }
+  body.appendChild(drLg());
+  if(lv<3){
+    const field=lv===0?'dept':lv===1?'div':'branch';
+    body.appendChild(drCards(drGroup(rows,r=>[r[field]||'ไม่ระบุ']),field,k=>{
+      if(lv===0)drGo([k]);else if(lv===1)drGo([DR.dept,k]);else drGo([DR.dept,DR.div,k]);}));
+  }else{
+    const sw=document.createElement('div');sw.className='dr-sw';
+    DR_VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v.name;if(i===DR.view)b.className='on';b.addEventListener('click',()=>{DR.view=i;drBody();});sw.appendChild(b);});
+    body.appendChild(sw);
+    const v=DR_VIEWS[DR.view];
+    const f=document.createElement('p');f.className='dr-fld';f.textContent='แบ่งตามฟิลด์: '+v.field;body.appendChild(f);
+    body.appendChild(drCards(drGroup(rows,v.fn),v.field,k=>{DR.grp=k;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;},v.dim,v.order));
+    if(v.note){const n=document.createElement('p');n.className='dr-note';n.textContent=v.note;body.appendChild(n);}
+  }
+  body.appendChild(drAct([
+    ['ดูรายแปลงทั้งหมด ('+st.n.toLocaleString('th-TH')+')',()=>{DR.all=true;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;},true],
+    ['เปิดในตารางและแผนที่เดิม',()=>drOpenInMain(rows)]]));
+}
 function drRender(){
   const root=document.getElementById('drWrap');if(!root)return;
   if(!DATA||!DATA.length){root.innerHTML='<div class="dr-empty">กำลังโหลดข้อมูล...</div>';return;}
@@ -2406,65 +2457,19 @@ function drRender(){
   const bc=document.createElement('div');bc.className='dr-bc';
   drCrumbs().forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.t;if(c.cur)b.className='cur';else b.addEventListener('click',()=>drGo(c.path));bc.appendChild(b);});
   root.appendChild(bc);
-  const rows=drScope(),st=drStats(rows),lv=drLevel();
+  const deep=DR.all||DR.grp!==null;
+  if(!deep){
+    const inp=document.createElement('input');inp.type='search';inp.className='dr-search';inp.id='drQ';inp.value=DR.q;
+    inp.placeholder='ค้นหาแปลง: ชื่อโครงการ / เลขโฉนด / รหัสโครงการ / สาขา / จังหวัด';inp.setAttribute('aria-label','ค้นหารายแปลง');
+    inp.addEventListener('input',()=>{DR.q=inp.value;DR.limit=40;drBody();});
+    root.appendChild(inp);
+  }
+  const st=drStats(drScope());
   const sum=document.createElement('div');sum.className='dr-sum';sum.innerHTML=drSumHtml(st);root.appendChild(sum);
-  const body=document.createElement('div');root.appendChild(body);
-  const lg=()=>{const d=document.createElement('div');d.className='dr-lg';d.innerHTML=['A','B','C','D'].map(k=>'<span><i style="background:'+DR_GC[k]+'"></i>'+k+'</span>').join('')+'<span><i style="background:'+DR_GC['-']+'"></i>ไม่มีเกรด</span>';return d;};
-  if(DR.all||DR.grp!==null){
-    let pr=rows;
-    if(DR.grp!==null){const v=DR_VIEWS[DR.view];pr=rows.filter(r=>v.fn(r).indexOf(DR.grp)>=0);
-      const h=document.createElement('p');h.className='dr-fld';h.textContent='กลุ่ม "'+DR.grp+'" · '+pr.length.toLocaleString('th-TH')+' แปลง';body.appendChild(h);}
-    else{const h=document.createElement('p');h.className='dr-fld';h.textContent='รายแปลงทั้งหมดในขอบเขตนี้ · '+pr.length.toLocaleString('th-TH')+' แปลง';body.appendChild(h);}
-    if(pr.length>500){const h=document.createElement('p');h.className='dr-note';h.textContent='มีแปลงมาก แนะนำเจาะลงกอง/สาขา/กลุ่มก่อน';body.appendChild(h);}
-    drPlots(pr,body);
-    const act=document.createElement('div');act.className='dr-act';
-    act.innerHTML='<button type="button" class="p">เปิดในตารางและแผนที่เดิม</button>';
-    act.firstChild.addEventListener('click',()=>drOpenInMain(pr));body.appendChild(act);
-    return;
-  }
-  if(lv<3){
-    const inp=document.createElement('input');inp.type='search';inp.className='dr-search';inp.placeholder='ค้นหาชื่อสาขา เช่น ฉลองกรุง';inp.value=DR.q;inp.setAttribute('aria-label','ค้นหาสาขา');
-    body.appendChild(inp);
-    const holder=document.createElement('div');body.appendChild(holder);
-    const fill=()=>{
-      holder.innerHTML='';
-      const q=DR.q.trim();
-      if(q){
-        const m={};const info={};
-        rows.forEach(r=>{if(r.branch&&r.branch.indexOf(q)>=0){const o=m[r.branch]||(m[r.branch]={n:0,wa:0,g:{A:0,B:0,C:0,D:0,'-':0}});o.n++;o.wa+=r._wa;o.g[gradeLetter(r.grade)||'-']++;info[r.branch]=[r.dept,r.div];}});
-        if(!Object.keys(m).length){holder.innerHTML='<div class="dr-empty">ไม่พบสาขาที่มีคำว่า "'+drE(q)+'"</div>';return;}
-        holder.appendChild(lg());
-        const g=drCards(m,'b',k=>drGo([info[k][0],info[k][1],k]));holder.appendChild(g);
-        g.querySelectorAll('.dr-card').forEach(c=>{const k=c.querySelector('.t').textContent;const s=document.createElement('span');s.className='n';s.textContent='ฝ่าย '+info[k][0]+' · กอง '+info[k][1];c.insertBefore(s,c.querySelector('.dr-bar'));});
-        return;
-      }
-      const field=lv===0?'dept':lv===1?'div':'branch';
-      holder.appendChild(lg());
-      holder.appendChild(drCards(drGroup(rows,r=>[r[field]||'ไม่ระบุ']),field,k=>{
-        if(lv===0)drGo([k]);else if(lv===1)drGo([DR.dept,k]);else drGo([DR.dept,DR.div,k]);}));
-    };
-    inp.addEventListener('input',()=>{DR.q=inp.value;fill();});
-    fill();
-  }else{
-    body.appendChild(lg());
-    const sw=document.createElement('div');sw.className='dr-sw';
-    DR_VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v.name;if(i===DR.view)b.className='on';b.addEventListener('click',()=>{DR.view=i;drRender();});sw.appendChild(b);});
-    body.appendChild(sw);
-    const v=DR_VIEWS[DR.view];
-    const f=document.createElement('p');f.className='dr-fld';f.textContent='แบ่งตามฟิลด์: '+v.field;body.appendChild(f);
-    body.appendChild(drCards(drGroup(rows,v.fn),v.field,k=>{DR.grp=k;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;},v.dim,v.order));
-    if(v.note){const n=document.createElement('p');n.className='dr-note';n.textContent=v.note;body.appendChild(n);}
-  }
-  const act=document.createElement('div');act.className='dr-act';
-  act.innerHTML='<button type="button" class="p">ดูรายแปลงทั้งหมด ('+st.n.toLocaleString('th-TH')+')</button><button type="button">เปิดในตารางและแผนที่เดิม</button>';
-  act.children[0].addEventListener('click',()=>{DR.all=true;DR.limit=40;drRender();document.getElementById('drWrap').scrollTop=0;});
-  act.children[1].addEventListener('click',()=>drOpenInMain(rows));
-  body.appendChild(act);
+  const body=document.createElement('div');body.id='drBody';root.appendChild(body);
+  drBody();
 }
-function drInit(){
-  drRender();
-  try{if(window.matchMedia('(max-width:800px)').matches&&!new URLSearchParams(location.search).get('plot'))switchTab('drill');}catch(e){}
-}
+function drInit(){ drRender(); }
 </script>
 </body>
 </html>
