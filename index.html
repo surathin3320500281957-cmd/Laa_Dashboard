@@ -401,6 +401,43 @@
     main{ flex-direction:column; }
     #listPane, #lisListPane{ min-height:0; min-width:0; }
   }
+/* ===== แชทบอท ===== */
+
+#chatFab,#chatPanel{--pur:#7C3AED;--purL:#EDE9FE;--bdr:#C8DAFF;--t1:#0A1628;--t4:#7A90B0;--bg:#E8EFFC;--sur:#FFF;}
+#chatFab{position:fixed;right:18px;bottom:18px;z-index:151;border:none;border-radius:999px;padding:11px 16px;font:700 14px Sarabun,sans-serif;background:#7C3AED;color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.45);cursor:pointer;}
+#chatFab.hide{display:none;}
+#chatPanel{position:fixed;right:12px;top:8px;z-index:9990;width:min(430px,calc(100vw - 24px));height:min(560px,calc(100vh - 16px));display:none;flex-direction:column;background:var(--sur);border:2px solid var(--pur);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;font-family:Sarabun,sans-serif;}
+#chatPanel.open{display:flex;}
+#chatPanel.big{width:min(760px,calc(100vw - 24px));}
+#chatPanel .ch{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--pur);color:#fff;font-weight:800;font-size:15px;}
+#chatPanel .ch span{flex:1;}
+#chatPanel .ch button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:5px 10px;font:600 12px Sarabun,sans-serif;cursor:pointer;}
+#chatMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg);}
+.cm{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.55;color:var(--t1);word-break:break-word;}
+.cm p{margin:0 0 6px;}.cm p:last-child{margin-bottom:0;}.cm ul{margin:4px 0 4px 18px;padding:0;}
+.cm.me{align-self:flex-end;background:var(--purL);border:1px solid #D4C5F9;}
+.cm.bot{align-self:flex-start;background:var(--sur);border:1px solid var(--bdr);}
+.cexp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.cexp-t{flex:1 0 100%;font-size:13px;font-weight:600;color:var(--t1);}
+.cexp-b{border:0;border-radius:18px;padding:9px 18px;font-size:14px;font-weight:700;color:#fff;background:#15803D;cursor:pointer;font-family:inherit;}
+.cexp-b.pdf{background:#B91C1C;}
+.cm.err{border-color:#F5B5B5;background:#FEF2F2;}
+.ctyping{color:var(--t4);font-style:italic;}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.cchip{border:1px solid var(--pur);background:var(--purL);color:var(--pur);border-radius:999px;padding:6px 12px;font:600 13px Sarabun,sans-serif;cursor:pointer;text-align:left;}
+.cpw{display:flex;gap:6px;margin-top:6px;}.cpw input{flex:1;padding:8px;border:1px solid var(--bdr);border-radius:8px;font-size:16px;}
+.cpw button{border:0;border-radius:8px;background:var(--pur);color:#fff;padding:8px 14px;font:700 14px Sarabun,sans-serif;}
+#chatPanel .cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bdr);background:var(--sur);}
+#chatIn{flex:1;resize:none;height:44px;padding:9px 11px;border:1px solid var(--bdr);border-radius:10px;font:16px Sarabun,sans-serif;color:var(--t1);}
+#chatSend{border:0;border-radius:10px;background:var(--pur);color:#fff;padding:0 18px;font:700 15px Sarabun,sans-serif;cursor:pointer;}
+#chatSend:disabled,#chatIn:disabled{opacity:.55;cursor:default;}
+
+.csay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+.csay-b{border:1px solid var(--pur);background:var(--purL);color:var(--pur);border-radius:999px;padding:7px 14px;font:700 13px Sarabun,sans-serif;cursor:pointer;touch-action:manipulation;}
+.csay-b.on{background:var(--pur);color:#fff;}
+.csay select{max-width:150px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
+.csay-n{font-size:12px;color:var(--t4);flex:1 0 100%;}
+
 </style>
 </head>
 <body>
@@ -947,8 +984,7 @@ function debounce(fn, ms){
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
-document.getElementById('exportPdfBtn').addEventListener('click', () => {
-  const rows = currentRows;
+function exportListPdf(rows){
   const win = window.open('', '_blank');
   const tableRows = rows.map(r => `
     <tr>
@@ -995,10 +1031,10 @@ document.getElementById('exportPdfBtn').addEventListener('click', () => {
   `);
   win.document.close();
   setTimeout(() => win.print(), 400);
-});
+}
+document.getElementById('exportPdfBtn').addEventListener('click', () => exportListPdf(currentRows));
 
-document.getElementById('exportXlsBtn').addEventListener('click', () => {
-  const rows = currentRows;
+function exportListXls(rows){
   const headers = ['ลำดับ','ฝ่าย','กอง','สคล./สคจ.','รหัสโครงการ','ชื่อโครงการ','เลขที่โฉนด','พิกัด','เกรด','การพิจารณาใช้ประโยชน์','สถานะ','ประเภทขนาดพื้นที่','ประเภทที่ดิน','เนื้อที่','ที่อยู่','บันทึกเบื้องต้น (หมายเหตุ)','ลิงก์แผนที่','ละติจูด','ลองจิจูด'];
   const bodyRows = rows.map(r => `
     <tr>
@@ -1038,7 +1074,8 @@ document.getElementById('exportXlsBtn').addEventListener('click', () => {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-});
+}
+document.getElementById('exportXlsBtn').addEventListener('click', () => exportListXls(currentRows));
 
 // ---- Detail panel: location + sequential opinion timeline ----
 
@@ -1798,6 +1835,409 @@ fetch('data.json')
     document.getElementById('list').innerHTML =
       `<div class="lis-empty">⚠️ โหลดข้อมูลไม่สำเร็จ (${escapeHtml(err.message)}) — ตรวจสอบว่าไฟล์ data.json อยู่ในตำแหน่งเดียวกับ index.html บนเว็บที่ deploy แล้วลองรีเฟรชอีกครั้ง</div>`;
   });
+</script>
+<button id="chatFab" type="button" onclick="chatToggle(true)">💬 ถามบอท</button>
+<div id="chatPanel" role="dialog" aria-label="แชทถามข้อมูลพื้นที่จัดประโยชน์">
+  <div class="ch"><span>💬 ถามข้อมูลพื้นที่จัดประโยชน์</span><button type="button" onclick="chatBig()">ขยาย</button><button type="button" onclick="chatClear()">ล้าง</button><button type="button" onclick="chatToggle(false)">✕ ปิด</button></div>
+  <div id="chatMsgs"></div>
+  <div class="cf"><textarea id="chatIn" rows="1" placeholder="พิมพ์คำถาม…"></textarea><button id="chatSend" type="button" onclick="chatSend(document.getElementById('chatIn').value)">ส่ง</button></div>
+</div>
+<script>
+/* ===== แชทบอทพื้นที่จัดประโยชน์ (Gemini ผ่าน Apps Script) =====
+   ข้อมูลอยู่ในหน้านี้เท่านั้น: Gemini ขอค้นผ่านเครื่องมือ หน้านี้รันเองแล้วส่งกลับเฉพาะ "ตัวเลขสรุป / รายการสั้นๆ ของแปลง"
+   ไม่ส่งให้ Gemini: lat/lng ทั้งชุด (ส่งเฉพาะ coords ของแปลงที่ค้นรายแปลง ≤10), notes (บันทึกเบื้องต้น), opinion_pk/sw/td (ความเห็น), usage_type ดิบ (มีชื่อบุคคลปน 69 แปลง),
+     address, map_raw, ลิงก์แผนที่ — ส่งเฉพาะ "ชื่อกลุ่มคำ" ที่จัดจาก usage_type ด้วยพจนานุกรมด้านล่าง
+   ไฟล์ PDF/Excel สร้างในเครื่องผู้ใช้ด้วยตัวสร้างเดิมของหน้านี้ (exportDetailPdf / exportListPdf / exportListXls) ไม่ผ่าน Gemini */
+const CHAT_URL='';   // ← วาง URL Web app ของ Apps Script (ลงท้ายด้วย /exec) ที่นี่
+const CHAT_MAX_ROUNDS=6;
+const CHAT_SUGGEST=[
+  'แต่ละฝ่ายมีกี่แปลง กี่ไร่',
+  'ฝ่าย ชบ. เกรด A ที่ยังไม่ได้จัดประโยชน์ มีกี่แปลง แยกตามกอง',
+  'รอความเห็น พก. สว. ทด. อย่างละกี่แปลง',
+  'พิกัดแม่นยำกับโดยประมาณ แยกตามฝ่าย',
+  'แปลงสุดถนน/ตะเข็บ ในฝ่าย ชบ. มีกี่แปลง',
+  'ขอ PDF รายแปลง ฉลองกรุง ระยะ 2',
+  'ขอ PDF รายการแปลงเกรด A ของฝ่าย ชบ.'
+];
+let chatHist=[],chatBusy=false,chatPw='',chatPendingExp=[];
+try{chatPw=localStorage.getItem('landChatPw')||'';}catch(e){}
+
+/* ---------- พจนานุกรมกลุ่มคำของ usage_type (จัดกลุ่มในเครื่อง; แปลงเดียวเข้าได้หลายกลุ่ม) ---------- */
+const LAND_GROUPS={"groups": [{"key": "ที่ว่างรอจัดประโยชน์", "label": "ที่ว่าง / พื้นที่รอจัดประโยชน์", "pattern": "ที่ว่าง|พื้นที่ว่าง|ที่ดินว่าง|แปลงว่าง|แปลงคงเหลือ|รอจัดประโยชน์|จัดประโยชน์|พัฒนาในอนาคต|ที่เหลือ|แปลงรอ|ที่วาง|โล่ง|จัดทำโครงการ|พื้นที่ในอนาคต|ยังไม่ดำเนินการ|ข้างบ้าน|แปลงคง"}, {"key": "เสนอขาย", "label": "เสนอขาย", "pattern": "เสนอขาย|เพื่อขาย|ประกาศขาย"}, {"key": "สุดถนนตะเข็บ", "label": "แปลงสุดถนน / ตะเข็บ / กันเขตที่ดิน", "pattern": "สุดถนน|ตะเข็บ|ปลายถนน|กันเขต|ชายธง|สามเหลี่ยม|ตาบอด"}, {"key": "บ่อท่อ", "label": "บ่อ / ท่อ / ระบายน้ำ", "pattern": "บ่อบำบัด|บ่อหน่วง|บ่อบาดาล|บ่อน้ำ|บ่อพัก|น้ำเสีย|คุณภาพน้ำ|ท่อประปา|ประปา|โรงสูบ|สถานีสูบ|ถังน้ำ|ท่อระบาย|ระบายน้ำ|คูน้ำ|รางระบาย"}, {"key": "ไฟฟ้าขยะ", "label": "ไฟฟ้า / ขยะ", "pattern": "ไฟฟ้า|หม้อแปลง|ที่พักขยะ|โรงพักขยะ|กองขยะ|ขยะ"}, {"key": "โรงเรียนชุมชน", "label": "โรงเรียน / ตลาด / ลานกิจกรรมชุมชน", "pattern": "อนุบาล|โรงเรียน|ตลาด|ลานกีฬา|สนามกีฬา|สนามเด็กเล่น|สนามหญ้า|สวน|ลานอเนกประสงค์|ศาลา|ลานจอดรถ|จอดรถ|ศูนย์เด็ก|ศูนย์ชุมชน|ศูนย์พัฒนา|สีเขียว|ลานค้า|ลานเอนก|บริการชุมชน|ตำรวจ|วัด"}, {"key": "กิจการกคช", "label": "ใช้ในกิจการ กคช.", "pattern": "กิจการ ?กคช|ป้อมยาม|ป้ายโครงการ|สำนักงาน|อาคารอเนกประสงค์|ที่ทำการ|ป้าย|รปภ|ศาลพระภูมิ|ฐานพระ|ใช้ประโยชน์ กคช|ใข้ในกิจการ"}, {"key": "โอนเช่า", "label": "โอนแล้ว / มีสัญญาเช่า", "pattern": "โอน|เช่า|MOU|สัญญา|พอช|ยกให้|ให้ใช้"}, {"key": "ผู้ครอบครองรายบุคคล", "label": "มีผู้ครอบครอง/เช่าเป็นรายบุคคล (ไม่แสดงชื่อ)", "pattern": "(?:^|[\\s(,-])(?:นาย|นาง|น\\.ส\\.|นางสาว|ด\\.ช\\.|ด\\.ญ\\.)"}, {"key": "ข้อจำกัด", "label": "ข้อจำกัดของที่ (กันไฟ / ริมคลอง / ถูกรุกล้ำ / อุตสาหกรรม)", "pattern": "กันไฟ|ริมคลอง|ติดคลอง|คลอง|รั้ว|หลังบ้าน|รุกล้ำ|อุตสาหกรรม|แนวสาย|ระหว่างอาคาร|ร่องน้ำ|ทางเข้า|ทางเดิน|ทางเท้า|ซอย|ทางสาธารณ|ถนนในโครงการ|ราชพัสดุ|ทับซ้อน"}]};
+const _GRE=LAND_GROUPS.groups.map(g=>({key:g.key,label:g.label,re:new RegExp(g.pattern)}));
+const _UG_OTHER={key:'อื่นๆ',label:'อื่น ๆ (ไม่เข้ากลุ่มคำ)'}, _UG_BLANK={key:'ไม่ระบุ',label:'ไม่ระบุ (ช่องว่าง)'};
+const _UG_LABEL={};_GRE.forEach(g=>_UG_LABEL[g.key]=g.label);_UG_LABEL[_UG_OTHER.key]=_UG_OTHER.label;_UG_LABEL[_UG_BLANK.key]=_UG_BLANK.label;
+function _uClean(s){return String(s==null?'':s).replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g,'').replace(/\s+/g,' ').trim().replace(/ตะเช็บ|ตะเเข็บ/g,'ตะเข็บ');}
+let _prepDone=false;
+function _prep(){
+  if(_prepDone||!DATA||!DATA.length)return;
+  DATA.forEach(r=>{
+    const u=_uClean(r.usage_type);
+    let g=u?_GRE.filter(x=>x.re.test(u)).map(x=>x.key):[_UG_BLANK.key];
+    if(!g.length)g=[_UG_OTHER.key];
+    r._ug=g;
+    r._wa=(+r.rai||0)*400+(+r.ngan||0)*100+(+r.wa||0);
+  });
+  _prepDone=true;
+}
+const _STAGE_LABEL={};stageDefs.forEach(s=>_STAGE_LABEL[s.key]=s.label);
+function _geoQ(r){return (r.lat&&r.lng)?(r.approx?'approx':'precise'):'none';}
+const _GEO_LABEL={precise:'พิกัดแม่นยำ',approx:'พิกัดโดยประมาณ',none:'ไม่มีพิกัด'};
+const _NOGRADE='ไม่มีเกรด';
+const _s=v=>v==null?'':String(v);
+
+/* ---------- ตัวกรอง (ตรวจชื่อและค่าก่อนใช้ กันถูกข้ามเงียบๆ แล้วนับทั้งชุด) ---------- */
+const _CF={   // กรองแบบตรงตัว: ชื่อ -> ฟังก์ชันค่า
+  dept:r=>_s(r.dept), div:r=>_s(r.div), grade:r=>gradeLetter(r.grade)||_NOGRADE,
+  usage_status:r=>_s(r.usage_status), status:r=>_s(r.status), area_type:r=>_s(r.area_type), land_type:r=>_s(r.land_type),
+  proj_group:r=>_s(r.proj_group), stage:r=>_s(r.stage), geo:r=>_geoQ(r), geo_method:r=>_s(r.geo_method),
+  changwat:r=>_s(r.loc_changwat), proj_code:r=>_s(r.proj_code), deed_no:r=>_s(r.deed_no)
+};
+const _CFK=['dept','div','branch','project','grade','usage_status','status','area_type','land_type','proj_group','stage','geo','geo_method','changwat','proj_code','deed_no','usage_group','min_rai','max_rai'];
+const _KEYHINT='กอง=div, สาขา=branch, โครงการ=project, จังหวัด=changwat';
+function _distinct(fn){const m={};DATA.forEach(r=>{const v=fn(r);if(v!=='')m[v]=(m[v]||0)+1;});return Object.keys(m).sort((a,b)=>m[b]-m[a]);}
+function _cCheck(f){
+  if(f==null)return null;
+  if(typeof f!=='object'||Array.isArray(f))return 'filters ต้องเป็นออบเจ็กต์ เช่น {"dept":"ชบ.","grade":"A"}';
+  for(const k of Object.keys(f)){
+    if(_CFK.indexOf(k)<0)return 'ไม่รู้จักตัวกรอง "'+k+'" ตัวกรองที่ใช้ได้: '+_CFK.join(', ')+' ('+_KEYHINT+')';
+    const v=f[k];if(v==null||v==='')continue;
+    if(k==='min_rai'||k==='max_rai'){if(isNaN(+v))return k+' ต้องเป็นตัวเลข';continue;}
+    if(k==='branch'||k==='project'){
+      const q=_uClean(v);
+      const has=DATA.some(r=>_uClean(k==='branch'?r.branch:r.proj_name).indexOf(q)>=0);
+      if(!has)return 'ไม่พบ'+(k==='branch'?'สาขา':'โครงการ')+'ที่มีคำว่า "'+v+'" ในข้อมูล (ตัวอย่างสาขา: '+_distinct(r=>_s(r.branch)).slice(0,8).join(', ')+')';
+      continue;
+    }
+    if(k==='usage_group'){if(!_UG_LABEL[v])return 'usage_group ที่ใช้ได้: '+Object.keys(_UG_LABEL).join(', ');continue;}
+    if(k==='stage'){if(!_STAGE_LABEL[v])return 'stage ที่ใช้ได้: none, pk, sw, td, done';continue;}
+    if(k==='geo'){if(!_GEO_LABEL[v])return 'geo ที่ใช้ได้: precise, approx, none';continue;}
+    const vals=_distinct(_CF[k]);const sv=String(v);
+    if(vals.indexOf(sv)<0){
+      if(vals.indexOf(sv+'.')>=0){f[k]=sv+'.';continue;}
+      return 'ไม่พบค่า "'+sv+'" ใน '+k+' ค่าที่มี: '+vals.slice(0,25).join(' | ')+(vals.length>25?' … (รวม '+vals.length+' ค่า)':'');
+    }
+  }
+  return null;
+}
+function _cFilter(f){
+  f=f||{};_prep();
+  const q={branch:f.branch?_uClean(f.branch):'',project:f.project?_uClean(f.project):''};
+  return DATA.filter(r=>{
+    for(const k of Object.keys(_CF)){const v=f[k];if(v!=null&&v!==''&&_CF[k](r)!==String(v))return false;}
+    if(q.branch&&_uClean(r.branch).indexOf(q.branch)<0)return false;
+    if(q.project&&_uClean(r.proj_name).indexOf(q.project)<0)return false;
+    if(f.usage_group&&r._ug.indexOf(f.usage_group)<0)return false;
+    if(f.min_rai!=null&&f.min_rai!==''&&r._wa<+f.min_rai*400)return false;
+    if(f.max_rai!=null&&f.max_rai!==''&&r._wa>+f.max_rai*400)return false;
+    return true;
+  });
+}
+function _filterText(f){
+  const p=[];f=f||{};
+  Object.keys(f).forEach(k=>{if(f[k]==null||f[k]==='')return;
+    let v=f[k];if(k==='stage')v=_STAGE_LABEL[v];if(k==='geo')v=_GEO_LABEL[v];if(k==='usage_group')v=_UG_LABEL[v];
+    p.push(k+'='+v);});
+  return p.join(', ')||'ทั้งหมด';
+}
+const _rai=wa=>Math.round(wa/400*100)/100;
+function _areaText(r){return areaText(r);}
+
+/* ---------- เครื่องมือ ---------- */
+const _GB={
+  dept:r=>[_s(r.dept)||'ไม่ระบุ'], div:r=>[_s(r.div)||'ไม่ระบุ'], branch:r=>[_s(r.branch)||'ไม่ระบุ'], project:r=>[_s(r.proj_name)||'ไม่ระบุ'],
+  proj_group:r=>[_s(r.proj_group)||'ไม่ระบุ'], grade:r=>[gradeLetter(r.grade)||_NOGRADE], usage_status:r=>[_s(r.usage_status)||'ไม่ระบุ'],
+  status:r=>[_s(r.status)||'ไม่ระบุ'], area_type:r=>[_s(r.area_type)||'ไม่ระบุ'], land_type:r=>[_s(r.land_type)||'ไม่ระบุ'],
+  stage:r=>[_STAGE_LABEL[r.stage]||'ไม่ระบุ'], geo:r=>[_GEO_LABEL[_geoQ(r)]], geo_method:r=>[_s(r.geo_method)||'ไม่ระบุ'],
+  changwat:r=>[_s(r.loc_changwat)||'ไม่ระบุ'], usage_group:r=>r._ug.map(k=>_UG_LABEL[k])
+};
+function toolCountBy(a){
+  const e=_cCheck(a.filters);if(e)return {error:e};
+  const gb=a.group_by;
+  if(gb&&!_GB[gb])return {error:'group_by ที่ใช้ได้: '+Object.keys(_GB).join(', ')};
+  const rows=_cFilter(a.filters);
+  const tot={n:rows.length,area_rai:_rai(rows.reduce((s,r)=>s+r._wa,0))};
+  const out={filters:_filterText(a.filters),total:tot};
+  if(!gb)return out;
+  const m={};
+  rows.forEach(r=>_GB[gb](r).forEach(k=>{const o=m[k]||(m[k]={name:k,n:0,wa:0});o.n++;o.wa+=r._wa;}));
+  let arr=Object.keys(m).map(k=>({name:m[k].name,n:m[k].n,area_rai:_rai(m[k].wa)}));
+  arr.sort((x,y)=>a.sort_by==='area'?y.area_rai-x.area_rai:y.n-x.n);
+  const lim=Math.max(1,Math.min(40,parseInt(a.limit,10)||30));
+  out.group_by=gb;out.n_groups=arr.length;out.groups=arr.slice(0,lim);
+  if(arr.length>lim)out.note='แสดง '+lim+' กลุ่มแรกจากทั้งหมด '+arr.length+' กลุ่ม';
+  if(gb==='usage_group')out.note=(out.note?out.note+' ; ':'')+'จัดกลุ่มจากคำสำคัญในช่องลักษณะ/การใช้งาน แปลงหนึ่งอยู่ได้หลายกลุ่ม ผลรวมของกลุ่มอาจเกินจำนวนแปลงจริง ไม่ใช่ค่าทางการ';
+  return out;
+}
+function _plotRow(r){
+  return {id:r.no,dept:r.dept||'',div:r.div||'',branch:r.branch||'',proj_code:r.proj_code||'',proj_name:r.proj_name||'',deed_no:_s(r.deed_no),
+    changwat:r.loc_changwat||'',grade:gradeLetter(r.grade)||_NOGRADE,usage_status:r.usage_status||'',status:r.status||'',area:_areaText(r),
+    stage:_STAGE_LABEL[r.stage]||'',geo:_GEO_LABEL[_geoQ(r)],coords:(r.lat&&r.lng)?(+r.lat).toFixed(6)+', '+(+r.lng).toFixed(6):'ไม่มีพิกัด',usage_groups:r._ug.map(k=>_UG_LABEL[k])};
+}
+function toolFindPlots(a){
+  const e=_cCheck(a.filters);if(e)return {error:e};
+  let rows=_cFilter(a.filters);
+  const q=_uClean(a.query||'');
+  if(q){
+    const ql=q.toLowerCase();
+    rows=rows.filter(r=>_uClean(r.proj_name).toLowerCase().indexOf(ql)>=0||_s(r.proj_code).toLowerCase()===ql||_s(r.deed_no)===q);
+  }
+  if(a.sort_by==='area')rows=rows.slice().sort((x,y)=>y._wa-x._wa);
+  const lim=Math.max(1,Math.min(10,parseInt(a.limit,10)||10));
+  const out={query:q,filters:_filterText(a.filters),total:rows.length,plots:rows.slice(0,lim).map(_plotRow)};
+  if(rows.length>lim)out.note='แสดง '+lim+' แปลงจากทั้งหมด '+rows.length+' แปลง';
+  if(q&&/^\d+$/.test(q)){const prov={};rows.forEach(r=>prov[r.loc_changwat||'?']=1);if(Object.keys(prov).length>1)out.warning='เลขโฉนดนี้ตรงกับหลายจังหวัด ต้องถามผู้ใช้ว่าจังหวัดไหน (ห้ามเดา)';}
+  return out;
+}
+function toolDataInfo(){
+  _prep();
+  const cnt=(fn)=>{const m={};DATA.forEach(r=>fn(r).forEach(k=>m[k]=(m[k]||0)+1));return Object.keys(m).sort((a,b)=>m[b]-m[a]).map(k=>({name:k,n:m[k]}));};
+  return {total:{n:DATA.length,area_rai:_rai(DATA.reduce((s,r)=>s+r._wa,0))},
+    dept:cnt(_GB.dept),div:cnt(_GB.div),grade:cnt(_GB.grade),usage_status:cnt(_GB.usage_status),status:cnt(_GB.status),
+    area_type:cnt(_GB.area_type),land_type:cnt(_GB.land_type),proj_group:cnt(_GB.proj_group),stage:cnt(_GB.stage),geo:cnt(_GB.geo),geo_method:cnt(_GB.geo_method),
+    usage_group:cnt(_GB.usage_group),n_branch:_distinct(r=>_s(r.branch)).length,n_project:_distinct(r=>_s(r.proj_code)).length,
+    n_changwat:_distinct(r=>_s(r.loc_changwat)).length,branches:_distinct(r=>_s(r.branch)),
+    grade_meaning:gradeLabels,note:'usage_group เป็นกลุ่มคำที่จัดจากช่องลักษณะ/การใช้งานของแปลง ไม่ใช่ค่าทางการ'};
+}
+function toolExportPdf(a){
+  const kind=a.kind;
+  if(['plot','map','list','excel'].indexOf(kind)<0)return {error:'kind ต้องเป็น plot, map, list หรือ excel'};
+  if(kind==='plot'||kind==='map'){
+    let ids=Array.isArray(a.plot_ids)?a.plot_ids:(a.plot_ids!=null?[a.plot_ids]:[]);
+    ids=ids.map(Number).filter(n=>n>0);
+    if(!ids.length)return {error:'ต้องระบุ plot_ids (รหัส id จาก find_plots) อย่างน้อย 1 แปลง ไม่เกิน 5'};
+    if(ids.length>5)return {error:'ขอ PDF รายแปลงได้ครั้งละไม่เกิน 5 แปลง ถ้าต้องการหลายแปลงให้ใช้ kind=list'};
+    const rs=ids.map(id=>DATA.find(r=>r.no===id)).filter(Boolean);
+    if(rs.length!==ids.length)return {error:'ไม่พบ id บางรายการ ใช้ id จากผลของ find_plots เท่านั้น'};
+    if(kind==='map'&&rs.some(r=>!mapLink(r)))return {error:'บางแปลงไม่มีพิกัด/ลิงก์แผนที่ จึงทำปุ่มแผนที่ไม่ได้'};
+    rs.forEach(r=>chatPendingExp.push({kind:kind,no:r.no,label:(r.proj_name||'แปลง')+' โฉนด '+_s(r.deed_no)}));
+    return {ok:true,kind:kind,n:rs.length,plots:rs.map(r=>({id:r.no,proj_name:r.proj_name,deed_no:_s(r.deed_no)})),note:'ปุ่ม PDF จะอยู่ใต้คำตอบ ไฟล์สร้างในเครื่องผู้ใช้'};
+  }
+  const e=_cCheck(a.filters);if(e)return {error:e};
+  const rows=_cFilter(a.filters);
+  if(!rows.length)return {error:'ไม่มีแปลงตรงเงื่อนไขนี้ จึงสร้างไฟล์ไม่ได้'};
+  if(rows.length>800)return {error:'ตรงเงื่อนไข '+rows.length+' แปลง มากเกินไปสำหรับไฟล์เดียว (สูงสุด 800) ให้เจาะจงเพิ่ม เช่น ระบุฝ่ายหรือกอง'};
+  const nos=rows.map(r=>r.no);
+  chatPendingExp.push({kind,nos:nos,label:'รายการ '+rows.length+' แปลง ('+_filterText(a.filters)+')'});
+  return {ok:true,kind,n:rows.length,filters:_filterText(a.filters),pages_hint:Math.ceil(rows.length/10),note:'ปุ่มดาวน์โหลดจะอยู่ใต้คำตอบ ไฟล์สร้างในเครื่องผู้ใช้'};
+}
+function chatRunTool(name,args){
+  try{
+    if(!DATA||!DATA.length)return {error:'ข้อมูลยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง'};
+    _prep();
+    const a=args||{};
+    if(name==='data_info')return toolDataInfo();
+    if(name==='count_by')return toolCountBy(a);
+    if(name==='find_plots')return toolFindPlots(a);
+    if(name==='export_pdf')return toolExportPdf(a);
+    return {error:'ไม่รู้จักเครื่องมือ '+name};
+  }catch(e){return {error:'เครื่องมือทำงานผิดพลาด: '+(e&&e.message||e)};}
+}
+
+/* ---------- ปุ่มดาวน์โหลด (สร้างไฟล์ในเครื่องด้วยตัวสร้างเดิมของหน้านี้) ---------- */
+function chatExpButtons(items){
+  const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last||!items||!items.length)return;
+  const wrap=document.createElement('div');wrap.className='cexp';wrap.style.marginTop='8px';
+  const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='cexp-b'+(cls?' '+cls:'');b.textContent=txt;b.addEventListener('click',fn);wrap.appendChild(b);};
+  items.forEach(it=>{
+    if(it.kind==='map'){
+      const t=document.createElement('div');t.className='cexp-t';t.textContent='แผนที่: '+it.label;wrap.appendChild(t);
+      mk('📍 เปิดแผนที่','',()=>{const r=DATA.find(d=>d.no===it.no),u=r&&mapLink(r);if(u)window.open(u,'_blank','noopener');});
+    }else if(it.kind==='plot'){
+      const t=document.createElement('div');t.className='cexp-t';t.textContent='ไฟล์ PDF รายแปลง: '+it.label;wrap.appendChild(t);
+      mk('📄 ดาวน์โหลด PDF','pdf',()=>exportDetailPdf(it.no));
+    }else{
+      const t=document.createElement('div');t.className='cexp-t';t.textContent=it.label;wrap.appendChild(t);
+      const rows=()=>{const s=new Set(it.nos);return DATA.filter(r=>s.has(r.no));};
+      if(it.kind==='list')mk('📄 PDF รายการ','pdf',()=>exportListPdf(rows()));
+      if(it.kind==='excel')mk('📊 Excel รายการ','',()=>exportListXls(rows()));
+    }
+  });
+  last.appendChild(wrap);box.scrollTop=box.scrollHeight;
+}
+
+/* ---------- เรียกตัวกลาง ---------- */
+async function chatCall(){
+  const res=await fetch(CHAT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({pw:chatPw,contents:chatHist})});
+  if(!res.ok)throw new Error('ตัวกลางตอบกลับ '+res.status);
+  return await res.json();
+}
+function chatTrim(){
+  while(chatHist.length>24){chatHist.shift();
+    while(chatHist.length&&!(chatHist[0].role==='user'&&chatHist[0].parts&&chatHist[0].parts.some(p=>p.text!==undefined)))chatHist.shift();}
+}
+async function chatAsk(q){
+  chatTrim();chatHist.push({role:'user',parts:[{text:q}]});chatPendingExp=[];
+  for(let i=0;i<CHAT_MAX_ROUNDS;i++){
+    const r=await chatCall();
+    if(!r.ok){chatHist.pop();return {error:r.error||'เกิดข้อผิดพลาด',code:r.code};}
+    chatHist.push(r.content);
+    const parts=r.content.parts||[],calls=parts.filter(p=>p.functionCall);
+    if(!calls.length){
+      const t=parts.filter(p=>p.text!==undefined&&!p.thought).map(p=>p.text).join('').trim();
+      return {text:t||'(ไม่มีคำตอบ)',exports:chatPendingExp.slice()};
+    }
+    chatHist.push({role:'user',parts:calls.map(p=>({functionResponse:{name:p.functionCall.name,response:{result:chatRunTool(p.functionCall.name,p.functionCall.args)}}}))});
+  }
+  return {error:'ค้นข้อมูลหลายรอบเกินไป ลองถามให้เจาะจงขึ้น'};
+}
+
+/* ---------- หน้าจอ ---------- */
+function chatEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function chatFmt(t){
+  let h=chatEsc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const lines=h.split('\n'),out=[];let inUl=false;
+  lines.forEach(l=>{const hm=/^\s*#{1,6}\s+(.*)$/.exec(l);if(hm){if(inUl){out.push('</ul>');inUl=false;}out.push('<p><b>'+hm[1]+'</b></p>');return;}
+    const m=/^\s*[-*•]\s+(.*)$/.exec(l);
+    if(m){if(!inUl){out.push('<ul>');inUl=true;}out.push('<li>'+m[1]+'</li>');}
+    else{if(inUl){out.push('</ul>');inUl=false;}out.push(l.trim()?'<p>'+l+'</p>':'');}});
+  if(inUl)out.push('</ul>');return out.join('');
+}
+function chatAdd(role,html,cls){
+  const box=document.getElementById('chatMsgs'),d=document.createElement('div');
+  d.className='cm '+role+(cls?' '+cls:'');d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
+}
+
+/* ---------- อ่านคำตอบออกเสียง (ใช้เสียงในเครื่อง ไม่ส่งข้อมูลไปที่ไหน) ---------- */
+const TTS_OK=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+let ttsBtn=null,ttsTok=0,ttsKeep=null;
+function ttsVoices(){try{return speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang||''));}catch(e){return [];}}
+/* ตารางคำอ่าน: เพิ่มคำใหม่ได้ทีละบรรทัด [รูปแบบที่หา, คำที่ให้อ่าน] (มีผลเฉพาะเสียง ไม่เปลี่ยนข้อความบนจอ) */
+const _TD={'ชอ':'ชอ ออ ','ชล':'ชอลอ ','ชต':'ชอตอ ','ชบ':'ชอบอ ','ชฉ':'ชอฉอ ','ชน':'ชอนอ ','ภอ':'พอ ออ ','ภฉ':'พอฉอ ','ภน':'พอนอ ','ภต':'พอตอ ','ภก':'พอกอ ','ตล':'ตอลอ ','ตบ':'ตอบอ ','ทล':'ทอลอ ','มบ':'มอบอ '};
+const _TN={'1':'หนึ่ง','2':'สอง','3':'สาม'};
+const TTS_ABBR=[
+  [/(^|[^ก-๙])(ชอ|ชล|ชต|ชบ|ชฉ|ชน|ภอ|ภฉ|ภน|ภต|ภก|ตล|ตบ|ทล|มบ)\.\s*([123])?/g,(m,p,d,n)=>p+_TD[d]+(n?_TN[n]+' ':'')],
+  [/(^|[^ก-๙])พก\./g,'$1พอกอ '],[/(^|[^ก-๙])สว\./g,'$1สอวอ '],[/(^|[^ก-๙])ทด\./g,'$1ทอดอ '],
+  [/สคจ\./g,'สอคอจอ '],[/สคล\./g,'สอคอรอ '],[/(^|[^ก-๙])จป\./g,'$1จอปอ'],
+  [/กคช\./g,'กอคอชอ '],[/กทม\./g,'กรุงเทพ '],[/รร\./g,'โรงเรียน'],[/ฯ/g,''],
+  [/ตร\.\s*ว\./g,'ตารางวา '],[/ตร\.\s*ม\./g,'ตารางเมตร '],[/(^|[^ก-๙])กม\./g,'$1กิโลเมตร '],
+  [/(^|[^ก-๙])จ\.(?=[ก-๙])/g,'$1จังหวัด'],
+  [/เกรด\s*([A-D])(?![A-Za-z])/g,(m,x)=>'เกรด '+({A:'เอ',B:'บี',C:'ซี',D:'ดี'})[x]],
+  [/\bMOU\b/gi,'เอ็มโอยู'],[/\bLIS\b/g,'ลิส'],[/\bPDF\b/gi,'พีดีเอฟ'],[/\bGIS\b/g,'จีไอเอส'],
+  [/\s*\(T\)/g,''],[/(\d)\s*%/g,'$1 เปอร์เซ็นต์'],
+  [/(^|[^ก-๙])ณ(?![ก-๙])/g,'$1นะ'],
+  [/([ก-๙])(\d)/g,'$1 $2']
+];
+function ttsAbbr(s){TTS_ABBR.forEach(([a,b])=>{s=s.replace(a,b);});return s;}
+function ttsClean(t){
+  return String(t).split('\n').map(l=>{
+    l=l.trim();if(!l||/^\|?[\s:|-]+\|?$/.test(l))return '';
+    if(l.indexOf('|')>=0)l=l.split('|').map(s=>s.trim()).filter(Boolean).join(' ');
+    return l.replace(/^#+\s*/,'').replace(/^[-*•]\s+/,'');
+  }).filter(Boolean).join('\n')
+   .replace(/\*\*/g,'').replace(/[`_~]/g,'')
+   .replace(/\p{Extended_Pictographic}/gu,'').replace(/[\u200d\ufe0f]/g,'')
+   .replace(/(\d),(?=\d{3})/g,'$1');
+}
+function ttsClean2(t){return ttsAbbr(ttsClean(t));}
+function ttsChunks(t){
+  const out=[];
+  t.split('\n').forEach(line=>{
+    const parts=line.replace(/([.!?])\s+/g,'$1\n').split(/\n|\s{2,}/);let buf='';
+    parts.forEach(p=>{
+      if((buf+' '+p).length>110&&buf){out.push(buf);buf=p;}else buf=buf?buf+' '+p:p;
+      while(buf.length>150){let k=buf.lastIndexOf(' ',140);if(k<40)k=140;out.push(buf.slice(0,k));buf=buf.slice(k).trim();}
+    });
+    if(buf)out.push(buf);
+  });
+  return out.filter(s=>s.trim());
+}
+const TTS_P={'ปกติ':1,'สูง':1.25,'สูงมาก':1.5};
+function ttsPitch(){let k='สูง';try{k=localStorage.getItem('landPitch')||'สูง';}catch(e){}return TTS_P[k]||1.25;}
+function ttsPrime(){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices();}catch(e){}});}catch(e){}}
+if(TTS_OK)ttsPrime();
+/* iPhone: สวิตช์เสียง/โหมดเงียบมักปิดเสียงพูดของเว็บ การเล่นเสียงเงียบผ่าน <audio> ก่อนช่วยให้ระบบเปลี่ยนเป็นโหมดเล่นเสียง */
+let ttsUnlocked=false;
+function ttsUnlock(){if(ttsUnlocked)return;ttsUnlocked=true;try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');a.volume=0.01;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function ttsStop(){
+  ttsTok++;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}
+  if(ttsBtn){ttsBtn.classList.remove('on');ttsBtn.textContent='🔊 ฟัง';ttsBtn=null;}
+}
+function ttsSpeak(btn,text,sel,note){
+  if(ttsBtn===btn){ttsStop();return;}
+  ttsStop();ttsUnlock();
+  const vs=ttsVoices();
+  if(!vs.length&&note){let all=[];try{all=speechSynthesis.getVoices();}catch(e){}note.textContent='ยังไม่พบเสียงภาษาไทยในเบราว์เซอร์ (พบเสียงทั้งหมด '+all.length+' เสียง'+(all.length?': '+[...new Set(all.map(v=>v.lang))].slice(0,8).join(', '):'')+') ถ้าไม่มีเสียงออก ให้ตรวจสวิตช์เสียงข้างเครื่องไม่ให้เป็นโหมดเงียบ และลองปิดแท็บเปิดใหม่หลังโหลดเสียงไทย';}
+  else if(note)note.textContent='';
+  const chunks=ttsChunks(ttsClean2(text));if(!chunks.length)return;
+  const my=++ttsTok;ttsBtn=btn;btn.classList.add('on');btn.textContent='⏹ หยุด';
+  let voice=null;if(sel&&sel.value)voice=vs.find(v=>v.voiceURI===sel.value)||null;if(!voice)voice=vs[0]||null;
+  let i=0;
+  const next=()=>{
+    if(my!==ttsTok)return;
+    if(i>=chunks.length){if(ttsBtn===btn){btn.classList.remove('on');btn.textContent='🔊 ฟัง';ttsBtn=null;}return;}
+    const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang='th-TH';if(voice)u.voice=voice;u.rate=1;u.pitch=ttsPitch();
+    ttsKeep=u;u.onend=next;u.onerror=()=>{if(my===ttsTok){ttsStop();}};
+    try{speechSynthesis.speak(u);}catch(e){ttsStop();}
+  };
+  setTimeout(()=>{if(my!==ttsTok)return;try{speechSynthesis.resume();}catch(e){}next();},220);
+}
+function chatSayRow(text){
+  const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last)return;
+  const row=document.createElement('div');row.className='csay';
+  row.innerHTML='<button type="button" class="csay-b">🔊 ฟัง</button><select hidden></select><select class="csay-p" title="ระดับเสียง"><option>ปกติ</option><option>สูง</option><option>สูงมาก</option></select><span class="csay-n"></span>';
+  const b=row.querySelector('button'),sel=row.querySelector('select'),note=row.querySelector('.csay-n');
+  const fill=()=>{const vs=ttsVoices();if(vs.length<2){sel.hidden=true;return;}
+    let cur='';try{cur=localStorage.getItem('landVoice')||'';}catch(e){}
+    sel.innerHTML=vs.map(v=>'<option value="'+chatEsc(v.voiceURI)+'"'+(v.voiceURI===cur?' selected':'')+'>'+chatEsc(v.name)+'</option>').join('');sel.hidden=false;};
+  const ps=row.querySelector('.csay-p');let pk='สูง';try{pk=localStorage.getItem('landPitch')||'สูง';}catch(e){}ps.value=TTS_P[pk]?pk:'สูง';
+  ps.addEventListener('change',()=>{try{localStorage.setItem('landPitch',ps.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
+  fill();try{speechSynthesis.addEventListener('voiceschanged',fill);}catch(e){}
+  sel.addEventListener('change',()=>{try{localStorage.setItem('landVoice',sel.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
+  b.addEventListener('click',()=>{if(!TTS_OK){note.textContent='เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง ลองเปิดหน้านี้ด้วย Safari หรือ Chrome โดยตรง (ไม่ใช่ในแอป LINE/Facebook)';return;}ttsSpeak(b,text,sel,note);});
+  last.appendChild(row);
+}
+
+function chatSetBusy(b){chatBusy=b;const s=document.getElementById('chatSend'),i=document.getElementById('chatIn');
+  if(s)s.disabled=b;if(i)i.disabled=b;}
+function chatPwForm(){
+  const d=chatAdd('bot','<p>ต้องใช้รหัสผ่านของแชทก่อนครับ</p><div class="cpw"><input type="password" id="chatPwIn" placeholder="รหัสผ่าน" autocomplete="off"><button type="button" onclick="chatSavePw()">ตกลง</button></div>');
+  return d;
+}
+function chatSavePw(){
+  const v=document.getElementById('chatPwIn');if(!v||!v.value)return;
+  chatPw=v.value;try{localStorage.setItem('landChatPw',chatPw);}catch(e){}
+  chatAdd('bot','<p>บันทึกรหัสแล้ว พิมพ์คำถามหรือกดคำถามแนะนำได้เลยครับ</p>');
+}
+async function chatSend(q){
+  q=(q||'').trim();if(!q||chatBusy)return;
+  if(!CHAT_URL){chatAdd('me',chatEsc(q));chatAdd('bot','<p>ยังไม่ได้ตั้งค่าแชท: ต้องใส่ URL ของ Apps Script ที่ตัวแปร <code>CHAT_URL</code> ใน index.html ก่อนครับ</p>','err');return;}
+  chatAdd('me',chatEsc(q));const inp=document.getElementById('chatIn');if(inp)inp.value='';
+  if(TTS_OK)ttsStop();const w=chatAdd('bot','<span class="ctyping">กำลังค้นข้อมูล…</span>');chatSetBusy(true);
+  try{
+    const r=await chatAsk(q);
+    if(r.text!==undefined){w.innerHTML=chatFmt(r.text);chatSayRow(r.text);if(r.exports&&r.exports.length)chatExpButtons(r.exports);}
+    else{w.className='cm bot err';w.innerHTML='<p>'+chatEsc(r.error)+'</p>';if(r.code==='auth'){chatPw='';try{localStorage.removeItem('landChatPw');}catch(e){}chatPwForm();}}
+  }catch(e){w.className='cm bot err';w.innerHTML='<p>เชื่อมต่อตัวกลางไม่ได้ ('+chatEsc(e&&e.message||e)+') ตรวจ URL, การ Deploy และอินเทอร์เน็ตครับ</p>';chatHist.pop();}
+  chatSetBusy(false);const box=document.getElementById('chatMsgs');box.scrollTop=box.scrollHeight;
+}
+function chatClear(){if(TTS_OK)ttsStop();chatHist=[];document.getElementById('chatMsgs').innerHTML='';chatIntro();}
+function chatIntro(){
+  const chips=CHAT_SUGGEST.map((s,i)=>'<button type="button" class="cchip" data-i="'+i+'">'+chatEsc(s)+'</button>').join('');
+  const d=chatAdd('bot','<p><b>ถามข้อมูลพื้นที่จัดประโยชน์ได้เลยครับ</b> ผมตอบจากตัวเลขสรุปในหน้านี้ (ฝ่าย กอง สาขา โครงการ เกรด สถานะ ขั้นตอนความเห็น พิกัด) ไม่ส่งบันทึก ความเห็น ที่อยู่ หรือข้อความดิบไปให้ AI ขอไฟล์ PDF/Excel ได้ (สร้างในเครื่องคุณ)</p><div class="cchips">'+chips+'</div>');
+  d.querySelectorAll('.cchip').forEach(b=>b.addEventListener('click',()=>chatSend(CHAT_SUGGEST[+b.dataset.i])));
+}
+/* แผงลอยอยู่เหนือคีย์บอร์ดบน tablet: ปรับตำแหน่ง/ความสูงตาม visualViewport */
+function chatLayout(){
+  const p=document.getElementById('chatPanel');if(!p||!p.classList.contains('open'))return;
+  const vv=window.visualViewport;if(!vv){return;}
+  const big=p.classList.contains('big');
+  const h=Math.max(260,Math.min(vv.height-16,big?760:560));
+  p.style.top=(vv.offsetTop+8)+'px';p.style.height=h+'px';
+}
+function chatToggle(open){
+  const p=document.getElementById('chatPanel'),b=document.getElementById('chatFab');if(!p)return;
+  const o=open===undefined?!p.classList.contains('open'):open;
+  p.classList.toggle('open',o);b.classList.toggle('hide',o);if(!o&&TTS_OK)ttsStop();
+  if(o){chatLayout();if(!document.getElementById('chatMsgs').children.length)chatIntro();}   /* ไม่โฟกัสช่องพิมพ์เอง กันคีย์บอร์ดเด้ง */
+}
+function chatBig(){const p=document.getElementById('chatPanel');p.classList.toggle('big');chatLayout();}
+(function(){
+  const inp=document.getElementById('chatIn');if(!inp)return;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend(inp.value);}});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',chatLayout);window.visualViewport.addEventListener('scroll',chatLayout);}
+})();
 </script>
 </body>
 </html>
