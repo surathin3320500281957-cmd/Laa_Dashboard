@@ -512,6 +512,22 @@
   .filterTop{ position:static; background:transparent; }
   .filterTop input[type=text]{ min-width:0; }
   a.progress-badge{ text-decoration:none; cursor:pointer; }
+  /* ===== แถบค้นหา + ปุ่มหลัก (ดีไซน์ใหม่) ===== */
+  html{ -webkit-text-size-adjust:100%; }
+  html,body{ overflow-x:hidden; max-width:100%; }
+  .filterPanel,.kpi,.filterGrid,.filterTop{ min-width:0; max-width:100%; box-sizing:border-box; }
+  .filterTop{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch; margin-bottom:12px; padding:0; }
+  .filterTop input[type=text]{ grid-column:1/-1; width:100%; min-width:0; height:46px; padding:0 14px 0 42px; font-size:16px; border-radius:12px; border:1px solid var(--border); background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238a93ab' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center; box-sizing:border-box; }
+  .filterTop input[type=text]:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(47,111,237,.15); }
+  .filterTop .btn{ height:44px; padding:0 8px; border-radius:12px; font-size:14px; box-shadow:none; transform:none; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; min-width:0; transition:background .15s,border-color .15s; }
+  .filterTop .btn:hover{ transform:none; box-shadow:none; }
+  .filterTop .btn.reset{ background:#fff; color:#b45309; border:1px solid #f1d9ae; }
+  .filterTop .btn.reset:hover{ background:#fff8e8; border-color:#e8b95c; }
+  .filterTop .btn.pdf{ background:#fdeceb; color:#c62a22; border:1px solid #f6c9c6; }
+  .filterTop .btn.pdf:hover{ background:#fbdcda; border-color:#ee9f9a; }
+  .filterTop .btn.xls{ background:#e6f8ef; color:#0a8f66; border:1px solid #bfe9d5; }
+  .filterTop .btn.xls:hover{ background:#d4f3e4; border-color:#86d3b0; }
+  @media (min-width:700px){ .filterTop{ grid-template-columns:minmax(240px,1fr) auto auto auto; } .filterTop input[type=text]{ grid-column:auto; } .filterTop .btn{ padding:0 18px; } }
 
 </style>
 </head>
@@ -536,10 +552,10 @@
 <div class="filterPanel">
   <div class="kpi" id="kpiBar"></div>
   <div class="filterTop">
-    <input type="text" id="searchBox" placeholder="ค้นหาชื่อโครงการ / ที่อยู่ / รหัสโครงการ / เลขที่โฉนด..." />
+    <input type="text" id="searchBox" placeholder="ค้นหาโครงการ / ที่อยู่ / รหัส / โฉนด" />
     <button class="btn reset" id="resetBtn">🗑️ ล้างตัวกรอง</button>
-    <button class="btn pdf" id="exportPdfBtn">📄 Export PDF</button>
-    <button class="btn xls" id="exportXlsBtn">📊 Export Excel</button>
+    <button class="btn pdf" id="exportPdfBtn" title="Export PDF (ตามตัวกรองที่เลือก)">📄 PDF</button>
+    <button class="btn xls" id="exportXlsBtn" title="Export Excel (ตามตัวกรองที่เลือก)">📊 Excel</button>
   </div>
 
   <div class="activeFilters" id="activeFilters"></div>
@@ -597,8 +613,8 @@
     <div class="filterTop">
       <input type="text" id="lisSearchBox" placeholder="พิมพ์เลขที่โฉนด / เลขที่ดิน / ตำบล / อำเภอ / จังหวัด..." disabled />
       <button class="btn reset" id="lisResetBtn">🗑️ ล้างตัวกรอง</button>
-      <button class="btn pdf" id="exportLisPdfBtn">📄 Export PDF</button>
-      <button class="btn xls" id="exportLisXlsBtn">📊 Export Excel</button>
+      <button class="btn pdf" id="exportLisPdfBtn" title="Export PDF (ตามตัวกรองที่เลือก)">📄 PDF</button>
+      <button class="btn xls" id="exportLisXlsBtn" title="Export Excel (ตามตัวกรองที่เลือก)">📊 Excel</button>
     </div>
     <div class="activeFilters" id="lisActiveFilters"></div>
 
