@@ -572,7 +572,7 @@
       <div class="combo" id="combo-branch"></div>
     </div>
     <div class="filterGroup zone-grade">
-      <div class="filterLabel">เกรดความสำคัญ</div>
+      <div class="filterLabel">เกรด</div>
       <div class="chipRow" id="chips-grade"></div>
     </div>
     <div class="filterGroup zone-usage">
@@ -580,19 +580,19 @@
       <div class="chipRow" id="chips-usage"></div>
     </div>
     <div class="filterGroup zone-status">
-      <div class="filterLabel">สถานะการดำเนินงาน ของฝ่ายบริหารงานชุมชน</div>
+      <div class="filterLabel">สถานะดำเนินงาน</div>
       <div class="chipRow" id="chips-status"></div>
     </div>
     <div class="filterGroup zone-area">
-      <div class="filterLabel">ประเภทขนาดพื้นที่ ตาม จป.</div>
+      <div class="filterLabel">ขนาดพื้นที่ ตาม จป.</div>
       <div class="chipRow" id="chips-area"></div>
     </div>
     <div class="filterGroup zone-land">
-      <div class="filterLabel">ประเภทที่ดินตามข้อบังคับการขายที่ดิน</div>
+      <div class="filterLabel">ประเภทที่ดิน (ข้อบังคับขาย)</div>
       <div class="chipRow" id="chips-land"></div>
     </div>
     <div class="filterGroup zone-stage">
-      <div class="filterLabel">📋 ความคืบหน้าการพิจารณา (Timeline)</div>
+      <div class="filterLabel">📋 ความคืบหน้า (Timeline)</div>
       <div class="chipRow" id="chips-stage"></div>
     </div>
   </div>
@@ -2128,6 +2128,13 @@ function toolExportPdf(a){
   chatPendingExp.push({kind,nos:nos,label:'รายการ '+rows.length+' แปลง ('+_filterText(a.filters)+')'});
   return {ok:true,kind,n:rows.length,filters:_filterText(a.filters),pages_hint:Math.ceil(rows.length/10),note:'ปุ่มดาวน์โหลดจะอยู่ใต้คำตอบ ไฟล์สร้างในเครื่องผู้ใช้'};
 }
+function chatScope(){
+  try{
+    const dv=document.getElementById('drillView');
+    if(!dv||getComputedStyle(dv).display==='none'||!DR.dept)return null;
+    return {dept:DR.dept,div:DR.div||null,branch:DR.branch||null};
+  }catch(e){return null;}
+}
 function chatRunTool(name,args){
   try{
     if(!DATA||!DATA.length)return {error:'ข้อมูลยังโหลดไม่เสร็จ ลองใหม่อีกครั้ง'};
@@ -2172,7 +2179,7 @@ function chatExpButtons(items){
 /* ---------- เรียกตัวกลาง ---------- */
 async function chatCall(){
   const res=await fetch(CHAT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({pw:chatPw,contents:chatHist})});
+    body:JSON.stringify({pw:chatPw,contents:chatHist,scope:chatScope()})});
   if(!res.ok)throw new Error('ตัวกลางตอบกลับ '+res.status);
   return await res.json();
 }
@@ -2359,8 +2366,8 @@ const DR={dept:null,div:null,branch:null,view:0,grp:null,all:false,limit:40,q:''
 const DR_GC={A:'#17b978',B:'#f7b500',C:'#ff8a3d',D:'#f0453f','-':'#98a2ba'};
 const DR_VIEWS=[
   {name:'การพิจารณาใช้ประโยชน์',field:'usage_status',fn:r=>[r.usage_status||'ไม่ระบุ']},
-  {name:'สถานะดำเนินการ',field:'status',fn:r=>[r.status||'ไม่ระบุ'],dim:['อื่น ๆ','ไม่ระบุ']},
-  {name:'ประเภทขนาดพื้นที่ ตาม จป.',field:'area_type',fn:r=>[r.area_type||'ไม่ระบุ'],dim:['ไม่ระบุ']},
+  {name:'สถานะดำเนินงาน',field:'status',fn:r=>[r.status||'ไม่ระบุ'],dim:['อื่น ๆ','ไม่ระบุ']},
+  {name:'ขนาดพื้นที่ ตาม จป.',field:'area_type',fn:r=>[r.area_type||'ไม่ระบุ'],dim:['ไม่ระบุ']},
   {name:'เกรด',field:'grade',fn:r=>[gradeLetter(r.grade)?'เกรด '+gradeLetter(r.grade):'ไม่มีเกรด'],order:['เกรด A','เกรด B','เกรด C','เกรด D','ไม่มีเกรด']},
   {name:'ขั้นตอนความเห็น',field:'stage',fn:r=>[(stageDefs.find(s=>s.key===r.stage)||{}).label||'ไม่ระบุ'],order:stageDefs.map(s=>s.label)},
   {name:'กลุ่มคำ',field:'usage_type (จัดจากคำสำคัญ)',fn:r=>r._ug.map(k=>_UG_LABEL[k]),dim:['อื่น ๆ (ไม่เข้ากลุ่มคำ)','ไม่ระบุ (ช่องว่าง)'],note:'กลุ่มคำจัดจากคำสำคัญในช่อง ลักษณะ/การใช้งาน แปลงหนึ่งอยู่ได้หลายกลุ่ม ผลรวมจึงอาจเกินจำนวนแปลง'}
