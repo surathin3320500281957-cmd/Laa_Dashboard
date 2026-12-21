@@ -1848,7 +1848,7 @@ fetch('data.json')
    ไม่ส่งให้ Gemini: lat/lng ทั้งชุด (ส่งเฉพาะ coords ของแปลงที่ค้นรายแปลง ≤10), notes (บันทึกเบื้องต้น), opinion_pk/sw/td (ความเห็น), usage_type ดิบ (มีชื่อบุคคลปน 69 แปลง),
      address, map_raw, ลิงก์แผนที่ — ส่งเฉพาะ "ชื่อกลุ่มคำ" ที่จัดจาก usage_type ด้วยพจนานุกรมด้านล่าง
    ไฟล์ PDF/Excel สร้างในเครื่องผู้ใช้ด้วยตัวสร้างเดิมของหน้านี้ (exportDetailPdf / exportListPdf / exportListXls) ไม่ผ่าน Gemini */
-const CHAT_URL='';   // ← วาง URL Web app ของ Apps Script (ลงท้ายด้วย /exec) ที่นี่
+const CHAT_URL='https://script.google.com/macros/s/AKfycbyuWRzAEImzOC_Tf4tP9v8kPDz2nEiv7igzqT1Ia7Qkthrl0LIKkhQMBm_X6qkfEhDkCA/exec';   // ← วาง URL Web app ของ Apps Script (ลงท้ายด้วย /exec) ที่นี่
 const CHAT_MAX_ROUNDS=6;
 const CHAT_SUGGEST=[
   'แต่ละฝ่ายมีกี่แปลง กี่ไร่',
