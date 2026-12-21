@@ -475,23 +475,18 @@
   .dr-empty{ padding:24px; text-align:center; color:var(--muted); }
   @media (max-width:800px){ header{ padding:10px 14px; } header h1{ font-size:17px; } header .sub{ display:none; } .tabBar{ padding:8px 12px; overflow-x:auto; } .tabBtn{ white-space:nowrap; flex:0 0 auto; } }
   /* ===== โซนตัวกรองพับ/คลี่ได้ + ตัวบอกว่ากดได้ ===== */
-  #dashboardView .filterGrid{ grid-template-columns:1fr; gap:10px; }
-  #dashboardView .filterGroup{ padding:0; overflow:hidden; }
-  #dashboardView .filterLabel{ display:flex; align-items:center; gap:8px; margin:0; padding:12px 14px; cursor:pointer; user-select:none; text-transform:none; min-height:46px; -webkit-tap-highlight-color:transparent; }
-  #dashboardView .filterLabel .fzCh{ flex:0 0 auto; width:18px; text-align:center; transition:transform .15s; font-size:14px; }
-  #dashboardView .filterGroup.fzOff .filterLabel .fzCh{ transform:rotate(-90deg); }
-  #dashboardView .filterLabel .fzTx{ flex:0 1 auto; }
-  #dashboardView .filterLabel .fzSum{ flex:1 1 auto; min-width:0; text-align:right; font-size:12.5px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #dashboardView .filterLabel .fzSum.on{ color:var(--text); }
-  #dashboardView .fzBody{ padding:0 14px 14px; }
-  #dashboardView .filterGroup.fzOff .fzBody{ display:none; }
+  .fzView .filterGrid{ grid-template-columns:1fr; gap:10px; }
+  .fzView .filterGroup{ padding:0; overflow:hidden; }
+  .fzView .filterLabel{ display:flex; align-items:center; gap:8px; margin:0; padding:12px 14px; cursor:pointer; user-select:none; text-transform:none; min-height:46px; -webkit-tap-highlight-color:transparent; }
+  .fzView .filterLabel .fzCh{ flex:0 0 auto; width:18px; text-align:center; transition:transform .15s; font-size:14px; }
+  .fzView .filterGroup.fzOff .filterLabel .fzCh{ transform:rotate(-90deg); }
+  .fzView .filterLabel .fzTx{ flex:0 1 auto; }
+  .fzView .filterLabel .fzSum{ flex:1 1 auto; min-width:0; text-align:right; font-size:12.5px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fzView .filterLabel .fzSum.on{ color:var(--text); }
+  .fzView .fzBody{ padding:0 14px 14px; }
+  .fzView .filterGroup.fzOff .fzBody{ display:none; }
   .fzBar{ display:flex; gap:8px; margin:0 0 10px; }
   .fzBar button{ border:1px solid var(--border); background:#fff; color:var(--accentDark); font:700 13px inherit; font-family:inherit; padding:7px 12px; border-radius:999px; cursor:pointer; min-height:34px; }
-  #resultCount{ cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  #resultCount::after{ content:'▾'; font-size:14px; }
-  #listPane.fzOff #resultCount::after{ content:'▸'; }
-  #listPane.fzOff #list{ display:none; }
-  #dashboardView.listOff .filterPanel{ width:auto; flex:1 1 auto; }
   .card{ position:relative; padding-right:36px; }
   .card::after{ content:'›'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:24px; line-height:1; color:var(--accent); font-weight:700; }
   .dr-card,.dr-row{ position:relative; }
@@ -500,6 +495,22 @@
   .dr-card::after,.dr-row::after{ content:'›'; position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:24px; line-height:1; color:var(--accent); font-weight:700; }
   .chip,.dr-sw button,.dr-bc button,.tabBtn{ -webkit-tap-highlight-color:transparent; }
   @media (max-width:800px){ .kpi{ gap:6px; } .kcard{ padding:5px 10px; min-width:60px; } .kcard b{ font-size:17px; } .kcard span{ font-size:11px; } .filterTop{ margin-bottom:8px; } .filterPanel{ padding:10px 12px; } }
+
+  /* ===== คอลัมน์เดียวทุกจอ: ตัวกรอง → รายการ (เลื่อนทั้งหน้า) ===== */
+  #dashboardView.fzView, #lisView.fzView{ flex-direction:column; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+  #dashboardView .filterPanel, #lisView .filterPanel{ width:100%; max-width:1000px; margin:0 auto; flex:none; max-height:none; overflow:visible; border:none; background:transparent; padding:12px 16px 4px; }
+  #dashboardView main, #lisView main{ flex:none; display:block; overflow:visible; width:100%; max-width:1000px; margin:0 auto; padding:0 16px 96px; }
+  #listPane, #lisListPane{ display:block; min-width:0; min-height:0; overflow:visible; background:transparent; }
+  #list, #lisResults{ overflow:visible; background:var(--panel); border:1px solid var(--border); border-top:none; border-radius:0 0 12px 12px; }
+  #resultCount, #lisResultCount{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; border-radius:12px; }
+  #resultCount>span:first-child, #lisResultCount>span:first-child{ flex:1 1 auto; min-width:0; }
+  #resultCount::after, #lisResultCount::after{ content:'▾'; font-size:14px; flex:0 0 auto; }
+  #listPane.fzOff #resultCount::after, #lisListPane.fzOff #lisResultCount::after{ content:'▸'; }
+  #listPane.fzOff #list, #lisListPane.fzOff #lisResults{ display:none; }
+  #resultCount:not(:last-child), #lisResultCount{ }
+  .fzUp{ flex:0 0 auto; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.18); color:#fff; font:700 12.5px inherit; font-family:inherit; padding:5px 10px; border-radius:999px; cursor:pointer; min-height:30px; }
+  .filterTop{ position:static; background:transparent; }
+  .filterTop input[type=text]{ min-width:0; }
 
 </style>
 </head>
@@ -573,7 +584,7 @@
 <main>
   <div id="map"></div>
   <div id="listPane">
-    <div id="resultCount"></div>
+    <div id="resultCount"><span id="resultCountTx"></span><button type="button" class="fzUp">▴ ตัวกรอง</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -615,7 +626,7 @@
   <main>
     <div id="lisMap"></div>
     <div id="lisListPane">
-      <div id="lisResultCount"></div>
+      <div id="lisResultCount"><span id="lisResultCountTx"></span><button type="button" class="fzUp">▴ ตัวกรอง</button></div>
       <div id="lisResults"><div class="lis-empty" id="lisLoadingMsg">⏳ กำลังโหลดฐานข้อมูลกรมที่ดิน...</div></div>
     </div>
   </main>
@@ -945,7 +956,7 @@ function renderKpi(rows){
 }
 
 function renderList(rows){
-  document.getElementById('resultCount').textContent = `แสดง ${rows.length.toLocaleString()} รายการ`;
+  document.getElementById('resultCountTx').textContent = `แสดง ${rows.length.toLocaleString()} รายการ`;
   const listEl = document.getElementById('list');
   const CAP = 150;
   const shown = rows.slice(0, CAP);
@@ -1703,7 +1714,7 @@ function renderLisActiveFilters(){
 
 function renderLisResultsList(matches){
   const box = document.getElementById('lisResults');
-  const countEl = document.getElementById('lisResultCount');
+  const countEl = document.getElementById('lisResultCountTx');
 
   if (!lisHasActiveFilters()){
     countEl.textContent = 'ยังไม่ได้เลือกตัวกรอง';
@@ -1890,7 +1901,7 @@ function initMainData(){
 
 // โหลด data.json แบบ async ตอนเปิดหน้าเว็บ (ไฟล์ข้อมูลแยกจากโค้ด — เบาลงและอัปเดตง่ายขึ้น
 // เหมือนแพทเทิร์นเดียวกับ lis_data.json ของแท็บ "ที่ดิน LIS")
-document.getElementById('resultCount').textContent = 'กำลังโหลดข้อมูล...';
+document.getElementById('resultCountTx').textContent = 'กำลังโหลดข้อมูล...';
 document.getElementById('list').innerHTML = '<div class="lis-empty">⏳ กำลังโหลดข้อมูลแปลงที่ดิน...</div>';
 fetch('data.json')
   .then(r => {
@@ -2498,48 +2509,57 @@ function drRender(){
 }
 function drInit(){ drRender(); try{fzInit();}catch(e){console.error(e);} }
 
-/* ---------- โซนตัวกรอง: พับ/คลี่ ---------- */
-const FZ_KEY='landFz';
+/* ---------- โซนตัวกรอง + รายการ: พับ/คลี่ (ใช้กับแท็บ ที่ดิน 5 ไร่ และ ที่ดิน LIS) ---------- */
+const FZ_KEY='landFz2';
 let FZ_ST={};try{FZ_ST=JSON.parse(localStorage.getItem(FZ_KEY)||'{}')||{};}catch(e){}
 function fzSave(){try{localStorage.setItem(FZ_KEY,JSON.stringify(FZ_ST));}catch(e){}}
-function fzKey(g){const m=/zone-[a-z]+/.exec(g.className);return m?m[0]:'';}
-function fzSet(g,off){g.classList.toggle('fzOff',off);const l=g.querySelector('.filterLabel');if(l)l.setAttribute('aria-expanded',off?'false':'true');FZ_ST[fzKey(g)]=off;}
-function fzUpdate(){
-  document.querySelectorAll('#dashboardView .filterGroup').forEach(g=>{
-    const s=g.querySelector('.fzSum');if(!s)return;
-    const t=[...g.querySelectorAll('.chip.active')].map(c=>(c.childNodes[0]?c.childNodes[0].textContent:c.textContent).trim());
-    if(g.classList.contains('zone-dept')){if(state.div)t.push(state.div);if(state.branch)t.push(state.branch.replace(/^สคล\.|^สคจ\./,''));}
-    s.textContent=t.length?(t.length>2?t.slice(0,2).join(', ')+' +'+(t.length-2):t.join(', ')):'ทั้งหมด';
-    s.classList.toggle('on',t.length>0);
-  });
+const FZ_SUM=[];
+function fzSet(key,g,off){g.classList.toggle('fzOff',off);const l=g.querySelector('.filterLabel');if(l)l.setAttribute('aria-expanded',off?'false':'true');FZ_ST[key]=off;}
+function fzChips(g){return [...g.querySelectorAll('.chip.active')].map(c=>(c.childNodes[0]?c.childNodes[0].textContent:c.textContent).trim());}
+function fzShow(g,t){
+  const s=g.querySelector('.fzSum');if(!s)return;
+  s.textContent=t.length?(t.length>2?t.slice(0,2).join(', ')+' +'+(t.length-2):t.join(', ')):'ทั้งหมด';
+  s.classList.toggle('on',t.length>0);
 }
-function fzInit(){
-  const groups=[...document.querySelectorAll('#dashboardView .filterGroup')];
+function fzUpdate(){FZ_SUM.forEach(f=>{try{f();}catch(e){}});}
+function fzBuild(viewId,prefix,extra,listPaneId,barId){
+  const view=document.getElementById(viewId);if(!view)return;
+  view.classList.add('fzView');
+  const groups=[...view.querySelectorAll('.filterGroup')];
   if(!groups.length||groups[0].querySelector('.fzBody'))return;
   const phone=window.matchMedia('(max-width:800px)').matches;
-  groups.forEach(g=>{
+  groups.forEach((g,i)=>{
     const l=g.querySelector('.filterLabel');if(!l)return;
+    const m=/zone-[a-z]+/.exec(g.className);const key=prefix+(m?m[0]:i);
     const txt=l.textContent;l.innerHTML='<span class="fzCh" aria-hidden="true">▾</span><span class="fzTx"></span><span class="fzSum"></span>';
-    l.querySelector('.fzTx').textContent=txt;
-    l.setAttribute('role','button');l.tabIndex=0;
+    l.querySelector('.fzTx').textContent=txt;l.setAttribute('role','button');l.tabIndex=0;
     const body=document.createElement('div');body.className='fzBody';
     while(l.nextSibling)body.appendChild(l.nextSibling);g.appendChild(body);
-    const k=fzKey(g);const def=phone?!g.classList.contains('zone-dept'):false;
-    fzSet(g,k in FZ_ST?FZ_ST[k]:def);
-    const tg=()=>{fzSet(g,!g.classList.contains('fzOff'));fzSave();};
+    const def=phone?!(i===0):false;
+    fzSet(key,g,key in FZ_ST?FZ_ST[key]:def);
+    const tg=()=>{fzSet(key,g,!g.classList.contains('fzOff'));fzSave();};
     l.addEventListener('click',tg);
     l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}});
+    FZ_SUM.push(()=>fzShow(g,fzChips(g).concat(extra?extra(i,g):[])));
   });
   const bar=document.createElement('div');bar.className='fzBar';
-  bar.innerHTML='<button type="button" id="fzOpen">▾ คลี่ทั้งหมด</button><button type="button" id="fzClose">▸ พับทั้งหมด</button>';
-  const grid=document.querySelector('#dashboardView .filterGrid');grid.parentNode.insertBefore(bar,grid);
-  bar.querySelector('#fzOpen').addEventListener('click',()=>{groups.forEach(g=>fzSet(g,false));fzSave();});
-  bar.querySelector('#fzClose').addEventListener('click',()=>{groups.forEach(g=>fzSet(g,true));fzSave();});
-  const rc=document.getElementById('resultCount'),lp=document.getElementById('listPane');
+  bar.innerHTML='<button type="button" class="fzO">▾ คลี่ทั้งหมด</button><button type="button" class="fzC">▸ พับทั้งหมด</button>';
+  const grid=view.querySelector('.filterGrid');grid.parentNode.insertBefore(bar,grid);
+  const setAll=off=>{groups.forEach((g,i)=>{const m=/zone-[a-z]+/.exec(g.className);fzSet(prefix+(m?m[0]:i),g,off);});fzSave();};
+  bar.querySelector('.fzO').addEventListener('click',()=>setAll(false));
+  bar.querySelector('.fzC').addEventListener('click',()=>setAll(true));
+  const rc=document.getElementById(barId),lp=document.getElementById(listPaneId);
   rc.setAttribute('role','button');rc.tabIndex=0;
-  const lt=()=>{const off=!lp.classList.contains('fzOff');lp.classList.toggle('fzOff',off);document.getElementById('dashboardView').classList.toggle('listOff',off);rc.setAttribute('aria-expanded',off?'false':'true');};
-  rc.addEventListener('click',lt);rc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lt();}});
+  const lt=()=>{const off=!lp.classList.contains('fzOff');lp.classList.toggle('fzOff',off);rc.setAttribute('aria-expanded',off?'false':'true');};
+  rc.addEventListener('click',lt);rc.addEventListener('keydown',e=>{if(e.target===rc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lt();}});
+  const up=rc.querySelector('.fzUp');
+  if(up)up.addEventListener('click',e=>{e.stopPropagation();view.scrollTo?view.scrollTo({top:0,behavior:'smooth'}):(view.scrollTop=0);});
+}
+function fzInit(){
+  fzBuild('dashboardView','d:',(i,g)=>{const t=[];if(g.classList.contains('zone-dept')){if(state.div)t.push(state.div);if(state.branch)t.push(state.branch.replace(/^สคล\.|^สคจ\./,''));}return t;},'listPane','resultCount');
+  fzBuild('lisView','l:',(i)=>{const t=[];if(i===0&&lisState.province)t.push(lisState.province);if(i===1&&lisState.district)t.push(lisState.district);return t;},'lisListPane','lisResultCount');
   const _af=applyFilters;applyFilters=function(){_af.apply(this,arguments);fzUpdate();};
+  const _rl=refreshLisView;refreshLisView=function(){_rl.apply(this,arguments);fzUpdate();};
   fzUpdate();
 }
 </script>
