@@ -2527,7 +2527,6 @@ function fzBuild(viewId,prefix,extra,listPaneId,barId){
   view.classList.add('fzView');
   const groups=[...view.querySelectorAll('.filterGroup')];
   if(!groups.length||groups[0].querySelector('.fzBody'))return;
-  const phone=window.matchMedia('(max-width:800px)').matches;
   groups.forEach((g,i)=>{
     const l=g.querySelector('.filterLabel');if(!l)return;
     const m=/zone-[a-z]+/.exec(g.className);const key=prefix+(m?m[0]:i);
@@ -2535,7 +2534,7 @@ function fzBuild(viewId,prefix,extra,listPaneId,barId){
     l.querySelector('.fzTx').textContent=txt;l.setAttribute('role','button');l.tabIndex=0;
     const body=document.createElement('div');body.className='fzBody';
     while(l.nextSibling)body.appendChild(l.nextSibling);g.appendChild(body);
-    const def=phone?!(i===0):false;
+    const def=true;
     fzSet(key,g,key in FZ_ST?FZ_ST[key]:def);
     const tg=()=>{fzSet(key,g,!g.classList.contains('fzOff'));fzSave();};
     l.addEventListener('click',tg);
